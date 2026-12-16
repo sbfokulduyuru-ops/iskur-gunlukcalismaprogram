@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SBF İŞKUR Çalışma Programı - 15.12.2026</title>
+    <title>SBF İŞKUR GÜNLÜK ÇALIŞMA PROGRAMI</title>
     <style>
         * {
             box-sizing: border-box;
@@ -245,6 +245,213 @@
             font-size: 0.98rem;
             font-weight: 700;
             color: #1f2937;
+        }
+
+        /* Haftalık Program Yönetim Modalı */
+        .weekly-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+            padding: 20px;
+        }
+
+        .weekly-modal-overlay.active {
+            display: flex;
+        }
+
+        .weekly-modal-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 1060px;
+            max-height: 90vh;
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .weekly-modal-header {
+            background: linear-gradient(90deg, #1e3c72, #b91c1c);
+            color: #ffffff;
+            padding: 18px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .weekly-modal-header h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .weekly-modal-header p {
+            font-size: 0.82rem;
+            opacity: 0.9;
+            margin-top: 3px;
+        }
+
+        .weekly-modal-toolbar {
+            padding: 12px 24px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .weekly-search-input {
+            padding: 8px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            width: 240px;
+            outline: none;
+        }
+
+        .weekly-search-input:focus {
+            border-color: #2563eb;
+        }
+
+        .weekly-day-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .weekly-day-stat-pill {
+            background: #e2e8f0;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .weekly-table-wrap {
+            flex: 1;
+            overflow: auto;
+            padding: 0 24px 18px 24px;
+        }
+
+        .weekly-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        .weekly-table th {
+            position: sticky;
+            top: 0;
+            background: #1e293b;
+            color: #ffffff;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .weekly-table th:nth-child(1),
+        .weekly-table th:nth-child(2) {
+            text-align: left;
+        }
+
+        .weekly-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .weekly-table td:nth-child(1),
+        .weekly-table td:nth-child(2) {
+            text-align: left;
+        }
+
+        .weekly-table tr:hover td {
+            background: #f1f5f9;
+        }
+
+        .weekly-shift-select {
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            outline: none;
+            min-width: 68px;
+            text-align: center;
+        }
+
+        .weekly-shift-select.shift-empty {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .weekly-shift-select.shift-sy {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: #93c5fd;
+        }
+
+        .weekly-shift-select.shift-os {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+        .weekly-shift-select.shift-t {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        .weekly-modal-footer {
+            padding: 14px 24px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Hafta Sonu Uyarı Kartı */
+        .weekend-banner {
+            display: none;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 16px;
+            padding: 45px 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            margin-bottom: 20px;
+        }
+
+        .weekend-banner.active {
+            display: block;
+        }
+
+        .weekend-banner h2 {
+            font-size: 1.5rem;
+            color: #b91c1c;
+            margin-bottom: 10px;
+        }
+
+        .weekend-banner p {
+            font-size: 1rem;
+            color: #374151;
+            font-weight: 500;
         }
 
         /* Yazdırma & Net Görsel Önizleme / Büyütme / WhatsApp Kopyalama Penceresi */
@@ -492,6 +699,19 @@
             width: 100%;
         }
 
+        .active-day-pill {
+            background: #eff6ff;
+            color: #1e3c72;
+            border: 1px solid #bfdbfe;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
         .right-action-group {
             display: inline-flex;
             flex-wrap: nowrap;
@@ -712,6 +932,13 @@
 
         .btn-rotate {
             background: #0f766e;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-weekly {
+            background: #4f46e5;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -1127,7 +1354,7 @@
                 animation: none !important;
                 background: linear-gradient(135deg, #0f2027, #1e3c72, #8e0e00, #c31432) !important;
             }
-            .login-overlay, .rotate-modal-overlay, .rotate-toast, .print-preview-overlay {
+            .login-overlay, .rotate-modal-overlay, .weekly-modal-overlay, .rotate-toast, .print-preview-overlay {
                 display: none !important;
             }
             .container {
@@ -1160,7 +1387,7 @@
                 margin-top: 2px !important;
                 color: #374151 !important;
             }
-            .live-datetime-display, .btn-logout, .search-box, .master-dropdown, .status-dropdown-row, .add-student-input, .btn-add, .btn-print, .btn-rotate, .print-rotate-group, .drag-handle, .btn-delete, .history-view, .unit-quota-select, .btn-unit-refresh {
+            .live-datetime-display, .btn-logout, .search-box, .master-dropdown, .status-dropdown-row, .add-student-input, .btn-add, .btn-print, .btn-rotate, .btn-weekly, .print-rotate-group, .drag-handle, .btn-delete, .history-view, .unit-quota-select, .btn-unit-refresh {
                 display: none !important;
             }
             .controls {
@@ -1255,6 +1482,44 @@
     </div>
 </div>
 
+<!-- Haftalık Ders / Çalışma Programı Yönetim Penceresi -->
+<div class="weekly-modal-overlay" id="weeklyModalOverlay">
+    <div class="weekly-modal-card">
+        <div class="weekly-modal-header">
+            <div>
+                <h3>HAFTALIK ÇALIŞMA PROGRAMI (PAZARTESİ - CUMA)</h3>
+                <p>Her öğrencinin gün bazlı çalışma düzenini buradan değiştirebilirsiniz (Hafta sonu otomatik tatildir)</p>
+            </div>
+            <button type="button" class="btn-close-preview" onclick="closeWeeklyScheduleModal()">Kapat</button>
+        </div>
+        <div class="weekly-modal-toolbar">
+            <input type="text" id="weeklySearchInput" class="weekly-search-input" placeholder="Öğrenci ara..." onkeyup="renderWeeklyScheduleTable()">
+            <div class="weekly-day-stats" id="weeklyDayStats"></div>
+        </div>
+        <div class="weekly-table-wrap">
+            <table class="weekly-table">
+                <thead>
+                    <tr>
+                        <th style="width:52px;">No</th>
+                        <th>Öğrenci Adı Soyadı</th>
+                        <th>Pazartesi</th>
+                        <th>Salı</th>
+                        <th>Çarşamba</th>
+                        <th>Perşembe</th>
+                        <th>Cuma</th>
+                    </tr>
+                </thead>
+                <tbody id="weeklyScheduleTbody"></tbody>
+            </table>
+        </div>
+        <div class="weekly-modal-footer">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn" style="background:#2563eb;" onclick="closeWeeklyScheduleModal()">Tamam</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Yazdırma & Net Görsel Önizleme / Büyütme / WhatsApp Kopyalama Penceresi -->
 <div class="print-preview-overlay" id="printPreviewOverlay">
     <div class="print-preview-toolbar">
@@ -1267,7 +1532,7 @@
         </div>
     </div>
     <div class="print-preview-stage" id="printPreviewStage">
-        <img id="printPreviewImg" class="print-preview-img" alt="SBF İŞKUR Çalışma Programı Net Görsel" onclick="togglePrintPreviewZoom()" title="Büyütmek / Küçültmek için tıklayın — Kopyalamak için sağ tıklayın">
+        <img id="printPreviewImg" class="print-preview-img" alt="SBF İŞKUR GÜNLÜK ÇALIŞMA PROGRAMI Net Görsel" onclick="togglePrintPreviewZoom()" title="Büyütmek / Küçültmek için tıklayın — Kopyalamak için sağ tıklayın">
     </div>
 </div>
 
@@ -1299,19 +1564,24 @@
             <button class="btn btn-add" onclick="addManualStudent()">+ Ekle</button>
             <input type="text" id="searchInput" class="search-box" placeholder="Öğrenci veya birim ara..." onkeyup="filterList()">
             <div class="right-action-group">
-                <input type="date" id="dateInput" class="date-box" value="2026-12-15" min="2026-01-01" max="2030-12-31" aria-label="Tarih" onchange="onDatePickerChange()">
                 <div class="print-rotate-group">
-                    <button class="btn btn-print" onclick="openPrintPreviewModal()">Yazdır / PDF</button>
-                    <button type="button" class="btn btn-rotate" onclick="openRotateConfirmModal()" title="Öğrencileri her birimde seçili kişi sayısına göre farklı birimlere dağıt">
+                    <button type="button" class="btn btn-rotate" onclick="openRotateConfirmModal()" title="O gün görevli öğrencileri farklı birimlere dağıt">
                         <span>Görev Yerlerini Değiştir</span>
                     </button>
+                    <button class="btn btn-print" onclick="openPrintPreviewModal()">Yazdır / PDF</button>
                 </div>
             </div>
         </div>
         <div class="status-dropdown-row">
+            <input type="date" id="dateInput" class="date-box" value="" min="2026-01-01" max="2030-12-31" aria-label="Tarih" onchange="onDatePickerChange()">
+            <button type="button" class="btn btn-weekly" onclick="openWeeklyScheduleModal()" title="Haftanın her günü için öğrenci çalışma programını düzenle">Haftalık Program</button>
+            <div class="weekly-day-stats" id="headerWeeklyDayStats"></div>
+        </div>
+        <div class="status-dropdown-row">
+            <span class="active-day-pill" id="activeDayPill">Seçili Gün:</span>
             <div class="master-dropdown" id="assignedDropdown">
                 <button type="button" class="master-dropdown-btn" onclick="toggleMasterDropdown('assignedDropdown')">
-                    <span id="assignedDropdownLabel">Görevli Öğrenci (45)</span>
+                    <span id="assignedDropdownLabel">Görevli Öğrenci (0)</span>
                     <span>▼</span>
                 </button>
                 <div class="master-dropdown-menu">
@@ -1331,6 +1601,12 @@
             </div>
         </div>
     </header>
+
+    <!-- Hafta Sonu Tatil Mesajı -->
+    <div class="weekend-banner" id="weekendBanner">
+        <h2 id="weekendBannerTitle">HAFTA SONU TATİLİ</h2>
+        <p>İŞKUR çalışma programı yalnızca hafta içi (Pazartesi - Cuma) günleri uygulanmaktadır. Hafta sonu çalışma planı bulunmamaktadır.</p>
+    </div>
 
     <!-- Öğrenci Çalışma Geçmişi Görünümü -->
     <div class="history-view" id="historyView">
@@ -1359,13 +1635,7 @@
                 </div>
                 <span class="supervisor">Ahmet Akif Selen</span>
             </div>
-            <ul class="student-list">
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Hatice Kübra ŞAHİN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Gizem TURAN</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Sultan ATEŞKAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Melek TÜFEKÇİ</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">5. Ceren KALKAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-            </ul>
+            <ul class="student-list"></ul>
         </div>
 
         <!-- 2. OFİSLER - 1 (125 NOLU ODA) -->
@@ -1378,13 +1648,7 @@
                 </div>
                 <span class="supervisor">Ahmet Akif Selen</span>
             </div>
-            <ul class="student-list">
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Rümeysa MERAL</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Esin GÖZTAŞ</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Havva ÇELİK</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Nisa DEMİRCAN</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">5. Defne Nur KÖKEN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-            </ul>
+            <ul class="student-list"></ul>
         </div>
 
         <!-- 3. OFİSLER - 2 (126 NOLU ODA) -->
@@ -1397,13 +1661,7 @@
                 </div>
                 <span class="supervisor">Ahmet Akif Selen</span>
             </div>
-            <ul class="student-list">
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Azat CÖMERT</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Ahmet Asaf KAYA</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Mehmet Reşit KARA</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Ercan ÖZKAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">5. Hüseyin Mert ZORLI</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-            </ul>
+            <ul class="student-list"></ul>
         </div>
 
         <!-- 4. OFİSLER - 3 (127 NOLU ODA) -->
@@ -1416,13 +1674,7 @@
                 </div>
                 <span class="supervisor">Ahmet Akif Selen</span>
             </div>
-            <ul class="student-list">
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Zehra AKAN</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Sultan GÜN</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Gülser Elif KIVRAK</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Hatice BİRCAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">5. Sevim ŞAHİN</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-            </ul>
+            <ul class="student-list"></ul>
         </div>
 
         <!-- 5. BİLGİSAYAR LABORATUVARI -->
@@ -1435,20 +1687,7 @@
                 </div>
                 <span class="supervisor">Ahmet Kerimoğlu</span>
             </div>
-            <ul class="student-list">
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. İlyas TEMEL</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Mehmet Ali DOĞAN</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Elif ERCAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Mehmet ÇAĞLAR</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">5. Rojbin KAYA</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">6. Saadet AKŞİT</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">7. Elif İkra KURT</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">8. Yusuf Mirza YILMAZ</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">9. Melek Nisa NANE</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">10. Hatice ŞAHİN</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">11. Damla İÇÇELİK</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">12. Özer Nuri ÖZERLİ</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-            </ul>
+            <ul class="student-list"></ul>
         </div>
 
         <!-- 6. SİSTEM ODASI -->
@@ -1461,12 +1700,7 @@
                 </div>
                 <span class="supervisor">Ahmet Kerimoğlu</span>
             </div>
-            <ul class="student-list">
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Ezgi DEMİR</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Kübra ASLAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Saniye ÇETİN</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Meryem YİĞİT</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-            </ul>
+            <ul class="student-list"></ul>
         </div>
 
         <!-- 7. FOTOKOPİ -->
@@ -1479,11 +1713,7 @@
                 </div>
                 <span class="supervisor">Ertuğrul Yeşil</span>
             </div>
-            <ul class="student-list">
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. İnanç BAYKUŞ</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Raziye BAŞER</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Esma Nur ÖZYURT</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-            </ul>
+            <ul class="student-list"></ul>
         </div>
 
         <!-- 8. BESLENME LABORATUVARI -->
@@ -1495,11 +1725,7 @@
                     <button type="button" class="btn-unit-refresh" title="Seçili sayıya göre listeyi güncelle" onclick="applyUnitQuotaChange(this)">↻</button>
                 </div>
             </div>
-            <ul class="student-list">
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Hatice Gizem TÜFEKCİOĞLU</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Havva Nur KAYIKLIK</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Şerife Ezgi TOPAKCİ</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-            </ul>
+            <ul class="student-list"></ul>
         </div>
 
         <!-- 9. MEZUNLAR BİRLİĞİ -->
@@ -1511,11 +1737,7 @@
                     <button type="button" class="btn-unit-refresh" title="Seçili sayıya göre listeyi güncelle" onclick="applyUnitQuotaChange(this)">↻</button>
                 </div>
             </div>
-            <ul class="student-list">
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Sidal KILINÇ</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Damla GÜLPINAR</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Zeynep Sena KAYA</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
-            </ul>
+            <ul class="student-list"></ul>
         </div>
     </div>
 
@@ -1543,7 +1765,9 @@
 
     // Sistemden çıkış yap
     function logoutSystem() {
-        recordCurrentDateAssignments();
+        if (!isCurrentDateWeekend()) {
+            recordCurrentDateAssignments();
+        }
         closeAllDropdowns();
         const input = document.getElementById('systemPasswordInput');
         const errorMsg = document.getElementById('loginErrorMsg');
@@ -1598,7 +1822,6 @@
             return { title, supervisor, students };
         });
 
-        // 3x3 düzeninde her satırdaki maksimum öğrenci sayısına göre dinamik yükseklik hesapla
         const cols = 3;
         const rowMaxCounts = [];
         for (let r = 0; r < Math.ceil(unitsData.length / cols); r++) {
@@ -1631,7 +1854,6 @@
         canvas.height = H;
         const ctx = canvas.getContext('2d');
 
-        // Arka plan mavi-kırmızı gradyan
         const bgGrad = ctx.createLinearGradient(0, 0, W, H);
         bgGrad.addColorStop(0, '#0f2027');
         bgGrad.addColorStop(0.45, '#1e3c72');
@@ -1640,7 +1862,6 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        // Üst beyaz başlık kutusu
         const boxW = W - pad * 2;
         drawRoundedRectPath(ctx, pad, pad, boxW, headerH, 20);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
@@ -1656,13 +1877,13 @@
         ctx.font = '500 22px "Segoe UI", Tahoma, sans-serif';
         ctx.fillText('© 2026 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.', pad + 34, pad + 94);
 
-        const dateStr = getCurrentDateText();
+        const dayInfo = getSelectedDayInfo();
+        const dateStr = `${getCurrentDateText()} (${dayInfo.name})`;
         ctx.fillStyle = '#1f2937';
-        ctx.font = '800 32px "Segoe UI", Tahoma, sans-serif';
+        ctx.font = '800 30px "Segoe UI", Tahoma, sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(dateStr, pad + boxW - 34, pad + headerH / 2);
 
-        // Kartlar (3x3)
         const cardW = (boxW - gapX * (cols - 1)) / cols;
         let curY = pad + headerH + 26;
 
@@ -1675,14 +1896,12 @@
 
                 const cardX = pad + c * (cardW + gapX);
 
-                // Kart gövdesi
                 ctx.save();
                 drawRoundedRectPath(ctx, cardX, curY, cardW, cardH, 18);
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
                 ctx.fill();
                 ctx.clip();
 
-                // Kart başlığı gradyan
                 const hdrGrad = ctx.createLinearGradient(cardX, curY, cardX + cardW, curY);
                 hdrGrad.addColorStop(0, '#1e3c72');
                 hdrGrad.addColorStop(1, '#b91c1c');
@@ -1711,7 +1930,6 @@
                     ctx.fillText(unit.supervisor, pillX + pillW / 2, curY + cardHeaderH / 2);
                 }
 
-                // Öğrenci listesi
                 unit.students.forEach((stu, sIdx) => {
                     const rowY = curY + cardHeaderH + cardBodyPadY + sIdx * rowItemH;
                     if (sIdx < unit.students.length - 1) {
@@ -1729,7 +1947,6 @@
                     ctx.textBaseline = 'middle';
                     ctx.fillText(stu.name, cardX + 24, rowY + rowItemH / 2);
 
-                    // Vardiya rozeti
                     let badgeBg = '#dbeafe';
                     let badgeFg = '#1e40af';
                     if (stu.shift === 'Ö.S.') {
@@ -1758,7 +1975,6 @@
             curY += cardH + gapY;
         }
 
-        // Alt vardiya özet şeridi
         let countSY = 0, countOS = 0, countT = 0;
         unitsData.forEach(u => u.students.forEach(s => {
             if (s.shift === 'S.Y.') countSY++;
@@ -1806,6 +2022,10 @@
     }
 
     function openPrintPreviewModal() {
+        if (isCurrentDateWeekend()) {
+            showRotateToastMessage('Hafta sonu günleri için çalışma programı bulunmamaktadır.');
+            return;
+        }
         const overlay = document.getElementById('printPreviewOverlay');
         const stage = document.getElementById('printPreviewStage');
         const imgEl = document.getElementById('printPreviewImg');
@@ -1855,6 +2075,10 @@
 
     // Görev Yerlerini Değiştir onay kutusunu aç
     function openRotateConfirmModal() {
+        if (isCurrentDateWeekend()) {
+            showRotateToastMessage('Hafta sonu günleri tatildir, görev dağıtımı yapılamaz.');
+            return;
+        }
         if (isRotatingInProgress) return;
         const overlay = document.getElementById('rotateModalOverlay');
         const confirmCard = document.getElementById('rotateConfirmCard');
@@ -1864,13 +2088,11 @@
         overlay.classList.add('active');
     }
 
-    // Hayır tıklandığında pencereyi kapat
     function cancelRotateStudentUnits() {
         if (isRotatingInProgress) return;
         document.getElementById('rotateModalOverlay').classList.remove('active');
     }
 
-    // Evet tıklandığında yuvarlağı 3 kez döndürüp yerleri değiştir ve kısa bilgilendirme mesajı göster
     function confirmRotateStudentUnits() {
         if (isRotatingInProgress) return;
         isRotatingInProgress = true;
@@ -1903,66 +2125,238 @@
     let draggedFromMasterName = null;
     let currentHistoryStudentName = null;
     const STORAGE_KEY = 'sbf_iskur_work_history_v1';
-    const DAILY_SNAPSHOT_KEY = 'sbf_iskur_daily_snapshots_v1';
+    const DAILY_SNAPSHOT_KEY = 'sbf_iskur_daily_snapshots_v2';
     const UNIT_QUOTA_KEY = 'sbf_iskur_unit_quotas_v1';
-    const MASTER_LIST_KEY = 'sbf_iskur_master_students_v1';
-    const MASTER_SHIFTS_KEY = 'sbf_iskur_master_shifts_v1';
-    const ABSENT_STUDENTS_KEY = 'sbf_iskur_absent_students_v1';
-    const ABSENT_RESTORE_KEY = 'sbf_iskur_absent_restore_v1';
+    const MASTER_LIST_KEY = 'sbf_iskur_master_students_v2';
+    const MASTER_SHIFTS_KEY = 'sbf_iskur_master_shifts_v2';
+    const WEEKLY_SCHEDULE_KEY = 'sbf_iskur_weekly_schedule_v1';
+    const ABSENT_STUDENTS_KEY = 'sbf_iskur_absent_students_v2';
+    const ABSENT_RESTORE_KEY = 'sbf_iskur_absent_restore_v2';
 
-    // 45 Kişilik Varsayılan Ana Öğrenci Listesi (Ad SOYADI formatında)
-    const defaultMasterStudentList = [
-        "Ahmet Asaf KAYA",
-        "Azat CÖMERT",
-        "Ceren KALKAN",
-        "Damla GÜLPINAR",
-        "Damla İÇÇELİK",
-        "Defne Nur KÖKEN",
-        "Elif ERCAN",
-        "Elif İkra KURT",
-        "Ercan ÖZKAN",
-        "Esin GÖZTAŞ",
-        "Esma Nur ÖZYURT",
-        "Ezgi DEMİR",
-        "Gizem TURAN",
-        "Gülser Elif KIVRAK",
-        "Hatice BİRCAN",
-        "Hatice Gizem TÜFEKCİOĞLU",
-        "Hatice Kübra ŞAHİN",
-        "Hatice ŞAHİN",
-        "Havva ÇELİK",
-        "Havva Nur KAYIKLIK",
-        "Hüseyin Mert ZORLI",
-        "İlyas TEMEL",
-        "İnanç BAYKUŞ",
-        "Kübra ASLAN",
-        "Mehmet Ali DOĞAN",
-        "Mehmet ÇAĞLAR",
-        "Mehmet Reşit KARA",
-        "Melek Nisa NANE",
-        "Melek TÜFEKÇİ",
-        "Meryem YİĞİT",
-        "Nisa DEMİRCAN",
-        "Özer Nuri ÖZERLİ",
-        "Raziye BAŞER",
-        "Rojbin KAYA",
-        "Rümeysa MERAL",
-        "Saadet AKŞİT",
-        "Saniye ÇETİN",
-        "Sevim ŞAHİN",
-        "Sidal KILINÇ",
-        "Sultan ATEŞKAN",
-        "Sultan GÜN",
-        "Şerife Ezgi TOPAKCİ",
-        "Yusuf Mirza YILMAZ",
-        "Zehra AKAN",
-        "Zeynep Sena KAYA"
+    // Excel Dosyasından Alınan 45 Öğrencilik Varsayılan Haftalık Program (1: Pazartesi ... 5: Cuma)
+    const defaultWeeklyScheduleData = [
+        {"name": "Elif ERCAN", "schedule": {"1": "", "2": "S.Y.", "3": "S.Y.", "4": "S.Y.", "5": "Ö.S."}},
+        {"name": "Sidal KILINÇ", "schedule": {"1": "", "2": "T", "3": "", "4": "S.Y.", "5": "S.Y."}},
+        {"name": "Raziye BAŞER", "schedule": {"1": "", "2": "S.Y.", "3": "S.Y.", "4": "S.Y.", "5": "Ö.S."}},
+        {"name": "Hatice Kübra ŞAHİN", "schedule": {"1": "", "2": "S.Y.", "3": "Ö.S.", "4": "Ö.S.", "5": "Ö.S."}},
+        {"name": "Gizem TURAN", "schedule": {"1": "", "2": "Ö.S.", "3": "Ö.S.", "4": "", "5": ""}},
+        {"name": "Saniye ÇETİN", "schedule": {"1": "Ö.S.", "2": "Ö.S.", "3": "", "4": "Ö.S.", "5": "S.Y."}},
+        {"name": "Ceren KALKAN", "schedule": {"1": "Ö.S.", "2": "", "3": "", "4": "T", "5": "Ö.S."}},
+        {"name": "Rümeysa MERAL", "schedule": {"1": "", "2": "Ö.S.", "3": "", "4": "Ö.S.", "5": "T"}},
+        {"name": "Ezgi DEMİR", "schedule": {"1": "", "2": "S.Y.", "3": "Ö.S.", "4": "Ö.S.", "5": "S.Y."}},
+        {"name": "Esma Nur ÖZYURT", "schedule": {"1": "", "2": "", "3": "T", "4": "", "5": "T"}},
+        {"name": "Melek TÜFEKÇİ", "schedule": {"1": "", "2": "Ö.S.", "3": "Ö.S.", "4": "", "5": "T"}},
+        {"name": "Esin GÖZTAŞ", "schedule": {"1": "Ö.S.", "2": "Ö.S.", "3": "", "4": "Ö.S.", "5": "S.Y."}},
+        {"name": "Rojbin KAYA", "schedule": {"1": "Ö.S.", "2": "Ö.S.", "3": "", "4": "Ö.S.", "5": "S.Y."}},
+        {"name": "Damla GÜLPINAR", "schedule": {"1": "", "2": "T", "3": "T", "4": "", "5": ""}},
+        {"name": "Şerife Ezgi TOPAKCI", "schedule": {"1": "Ö.S.", "2": "", "3": "Ö.S.", "4": "Ö.S.", "5": "S.Y."}},
+        {"name": "İnanç BAYKUŞ", "schedule": {"1": "", "2": "T", "3": "", "4": "Ö.S.", "5": "S.Y."}},
+        {"name": "Havva ÇELİK", "schedule": {"1": "Ö.S.", "2": "Ö.S.", "3": "", "4": "Ö.S.", "5": "S.Y."}},
+        {"name": "Saadet AKŞİT", "schedule": {"1": "", "2": "T", "3": "", "4": "S.Y.", "5": "Ö.S."}},
+        {"name": "Elif İkra KURT", "schedule": {"1": "", "2": "S.Y.", "3": "T", "4": "Ö.S.", "5": ""}},
+        {"name": "Kübra ASLAN", "schedule": {"1": "", "2": "S.Y.", "3": "", "4": "T", "5": "S.Y."}},
+        {"name": "Hatice Gizem TÜFEKCİOĞLU", "schedule": {"1": "", "2": "T", "3": "Ö.S.", "4": "S.Y.", "5": ""}},
+        {"name": "Mehmet Ali DOĞAN", "schedule": {"1": "", "2": "Ö.S.", "3": "Ö.S.", "4": "Ö.S.", "5": "S.Y."}},
+        {"name": "Nisa DEMİRCAN", "schedule": {"1": "", "2": "Ö.S.", "3": "Ö.S.", "4": "", "5": "T"}},
+        {"name": "Defne Nur KÖKEN", "schedule": {"1": "", "2": "", "3": "T", "4": "", "5": "T"}},
+        {"name": "Sultan ATEŞKAN", "schedule": {"1": "", "2": "S.Y.", "3": "S.Y.", "4": "S.Y.", "5": "Ö.S."}},
+        {"name": "Sevim ŞAHİN", "schedule": {"1": "", "2": "T", "3": "", "4": "", "5": "T"}},
+        {"name": "Mehmet ÇAĞLAR", "schedule": {"1": "", "2": "S.Y.", "3": "Ö.S.", "4": "Ö.S.", "5": "Ö.S."}},
+        {"name": "Zeynep Sena KAYA", "schedule": {"1": "Ö.S.", "2": "", "3": "Ö.S.", "4": "Ö.S.", "5": "S.Y."}},
+        {"name": "Damla İÇÇELİK", "schedule": {"1": "Ö.S.", "2": "Ö.S.", "3": "", "4": "Ö.S.", "5": "S.Y."}},
+        {"name": "Havva Nur KAYIKLIK", "schedule": {"1": "S.Y.", "2": "S.Y.", "3": "", "4": "", "5": "T"}},
+        {"name": "Hatice ŞAHİN", "schedule": {"1": "", "2": "Ö.S.", "3": "Ö.S.", "4": "", "5": "T"}},
+        {"name": "Melek Nisa NANE", "schedule": {"1": "", "2": "Ö.S.", "3": "Ö.S.", "4": "", "5": "T"}},
+        {"name": "İlyas TEMEL", "schedule": {"1": "T", "2": "Ö.S.", "3": "", "4": "Ö.S.", "5": ""}},
+        {"name": "Gülser Elif KIVRAK", "schedule": {"1": "", "2": "S.Y.", "3": "", "4": "S.Y.", "5": "T"}},
+        {"name": "Hatice BİRCAN", "schedule": {"1": "", "2": "S.Y.", "3": "S.Y.", "4": "S.Y.", "5": "Ö.S."}},
+        {"name": "Meryem YİĞİT", "schedule": {"1": "", "2": "Ö.S.", "3": "Ö.S.", "4": "S.Y.", "5": "Ö.S."}},
+        {"name": "Sultan GÜN", "schedule": {"1": "", "2": "T", "3": "Ö.S.", "4": "S.Y.", "5": ""}},
+        {"name": "Zehra AKAN", "schedule": {"1": "", "2": "T", "3": "", "4": "", "5": "T"}},
+        {"name": "Yusuf Mirza YILMAZ", "schedule": {"1": "Ö.S.", "2": "S.Y.", "3": "Ö.S.", "4": "", "5": "S.Y."}},
+        {"name": "Mehmet Raşit KARA", "schedule": {"1": "", "2": "Ö.S.", "3": "", "4": "Ö.S.", "5": "T"}},
+        {"name": "Ahmet Asaf KAYA", "schedule": {"1": "", "2": "Ö.S.", "3": "", "4": "Ö.S.", "5": "T"}},
+        {"name": "Azat CÖMERT", "schedule": {"1": "", "2": "Ö.S.", "3": "", "4": "Ö.S.", "5": "T"}},
+        {"name": "Ercan ÖZKAN", "schedule": {"1": "Ö.S.", "2": "S.Y.", "3": "Ö.S.", "4": "", "5": "S.Y."}},
+        {"name": "Hüseyin Mert ZOLRLI", "schedule": {"1": "Ö.S.", "2": "S.Y.", "3": "", "4": "S.Y.", "5": "S.Y."}},
+        {"name": "Özer Nuri ÖZERLİ", "schedule": {"1": "Ö.S.", "2": "S.Y.", "3": "Ö.S.", "4": "", "5": "S.Y."}}
     ];
+
+    // Görselden alınan sabit birim atamaları (Gün -> Birim Adı -> Öğrenci + Vardiya)
+    const FIXED_UNIT_ASSIGNMENTS = {
+        '1': { // Pazartesi
+            'MEZUNLAR BİRLİĞİ': [
+                { name: 'Zeynep Sena KAYA', shift: 'Ö.S.' },
+                { name: 'Şerife Ezgi TOPAKCI', shift: 'Ö.S.' }
+            ],
+            'SİSTEM ODASI': [
+                { name: 'Havva Nur KAYIKLIK', shift: 'S.Y.' },
+                { name: 'Saniye ÇETİN', shift: 'Ö.S.' },
+                { name: 'Esin GÖZTAŞ', shift: 'Ö.S.' }
+            ]
+        },
+        '2': { // Salı
+            'MEZUNLAR BİRLİĞİ': [
+                { name: 'Sidal KILINÇ', shift: 'T' },
+                { name: 'Damla GÜLPINAR', shift: 'T' }
+            ],
+            'SİSTEM ODASI': [
+                { name: 'Ezgi DEMİR', shift: 'S.Y.' },
+                { name: 'Kübra ASLAN', shift: 'S.Y.' },
+                { name: 'Saniye ÇETİN', shift: 'Ö.S.' },
+                { name: 'Meryem YİĞİT', shift: 'Ö.S.' }
+            ]
+        },
+        '3': { // Çarşamba
+            'MEZUNLAR BİRLİĞİ': [
+                { name: 'Esma Nur ÖZYURT', shift: 'T' },
+                { name: 'Defne Nur KÖKEN', shift: 'T' }
+            ],
+            'SİSTEM ODASI': [
+                { name: 'Sultan ATEŞKAN', shift: 'S.Y.' },
+                { name: 'Elif ERCAN', shift: 'S.Y.' },
+                { name: 'Ezgi DEMİR', shift: 'Ö.S.' },
+                { name: 'Meryem YİĞİT', shift: 'Ö.S.' }
+            ]
+        },
+        '4': { // Perşembe
+            'MEZUNLAR BİRLİĞİ': [
+                { name: 'Kübra ASLAN', shift: 'T' },
+                { name: 'Ceren KALKAN', shift: 'T' }
+            ],
+            'SİSTEM ODASI': [
+                { name: 'Hatice Gizem TÜFEKCİOĞLU', shift: 'S.Y.' },
+                { name: 'Meryem YİĞİT', shift: 'S.Y.' },
+                { name: 'Saniye ÇETİN', shift: 'Ö.S.' },
+                { name: 'Ezgi DEMİR', shift: 'Ö.S.' }
+            ]
+        },
+        '5': { // Cuma
+            'MEZUNLAR BİRLİĞİ': [
+                { name: 'Melek Nisa NANE', shift: 'T' },
+                { name: 'Hatice ŞAHİN', shift: 'T' }
+            ],
+            'SİSTEM ODASI': [
+                { name: 'Saniye ÇETİN', shift: 'S.Y.' },
+                { name: 'Ezgi DEMİR', shift: 'S.Y.' },
+                { name: 'Meryem YİĞİT', shift: 'Ö.S.' },
+                { name: 'Elif ERCAN', shift: 'Ö.S.' }
+            ]
+        }
+    };
+
+    function getFixedAssignmentsForDay(dayKey) {
+        return FIXED_UNIT_ASSIGNMENTS[String(dayKey)] || {};
+    }
+
+    function getFixedStudentKeysForDay(dayKey) {
+        const dayFixed = getFixedAssignmentsForDay(dayKey);
+        const keyMap = new Map();
+        Object.keys(dayFixed).forEach(unitTitle => {
+            dayFixed[unitTitle].forEach(item => {
+                keyMap.set(normalizeTr(item.name), { unitTitle, shift: item.shift, name: item.name });
+            });
+        });
+        return keyMap;
+    }
+
+    // Birimlerdeki sabit öğrencileri her zaman kendi yerlerine ve vardiyalarına KESİN olarak kilitle
+    function enforceFixedAssignmentsOnGrid(dayKey) {
+        const dayFixed = getFixedAssignmentsForDay(dayKey);
+        const fixedKeyMap = getFixedStudentKeysForDay(dayKey);
+        const cards = Array.from(document.querySelectorAll('#programGrid .card'));
+
+        cards.forEach(card => {
+            const unitTitle = card.querySelector('.unit-title').innerText.trim();
+            const isFixedUnit = Boolean(dayFixed[unitTitle] && dayFixed[unitTitle].length > 0);
+            if (isFixedUnit) {
+                card.querySelector('.student-list').innerHTML = '';
+            } else {
+                card.querySelectorAll('.student-list li').forEach(li => {
+                    const nameEl = li.querySelector('.student-name');
+                    if (nameEl && fixedKeyMap.has(normalizeTr(nameEl.innerText))) {
+                        li.remove();
+                    }
+                });
+            }
+        });
+
+        cards.forEach(card => {
+            const unitTitle = card.querySelector('.unit-title').innerText.trim();
+            const fixedList = dayFixed[unitTitle];
+            if (!fixedList || fixedList.length === 0) return;
+
+            const listEl = card.querySelector('.student-list');
+            fixedList.forEach(item => {
+                listEl.appendChild(createStudentListItem(item.name, item.shift));
+            });
+        });
+    }
+
+    // Ad SOYADI biçimlendirme yardımcısı
+    function formatAdSoyad(fullName) {
+        const clean = fullName.replace(/^\d+\.\s*/, '').trim();
+        const parts = clean.split(/\s+/);
+        if (parts.length === 0) return '';
+        if (parts.length === 1) {
+            return parts[0].charAt(0).toLocaleUpperCase('tr-TR') + parts[0].slice(1).toLocaleLowerCase('tr-TR');
+        }
+        const lastName = parts.pop().toLocaleUpperCase('tr-TR');
+        const firstNames = parts.map(p => p.charAt(0).toLocaleUpperCase('tr-TR') + p.slice(1).toLocaleLowerCase('tr-TR'));
+        return `${firstNames.join(' ')} ${lastName}`;
+    }
+
+    // Türkçe karakter normalizasyonu
+    function normalizeTr(str) {
+        return str
+            .replace(/^\d+\.\s*/, '')
+            .trim()
+            .toLocaleUpperCase('tr-TR')
+            .replace(/İ/g, 'I')
+            .replace(/Ş/g, 'S')
+            .replace(/Ğ/g, 'G')
+            .replace(/Ü/g, 'U')
+            .replace(/Ö/g, 'O')
+            .replace(/Ç/g, 'C');
+    }
+
+    // Haftalık program haritasını oluştur/yükle (key -> { "1": "", "2": "S.Y.", ... })
+    function buildDefaultWeeklyScheduleMap() {
+        const map = {};
+        defaultWeeklyScheduleData.forEach(item => {
+            map[normalizeTr(item.name)] = { ...item.schedule };
+        });
+        return map;
+    }
+
+    function loadWeeklyScheduleMap() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(WEEKLY_SCHEDULE_KEY));
+            if (saved && typeof saved === 'object' && Object.keys(saved).length > 0) {
+                return saved;
+            }
+        } catch (e) {}
+        const defMap = buildDefaultWeeklyScheduleMap();
+        saveWeeklyScheduleMap(defMap);
+        return defMap;
+    }
+
+    function saveWeeklyScheduleMap(mapObj) {
+        try {
+            localStorage.setItem(WEEKLY_SCHEDULE_KEY, JSON.stringify(mapObj));
+        } catch (e) {}
+    }
+
+    let weeklyScheduleMap = loadWeeklyScheduleMap();
+
+    const defaultMasterStudentList = defaultWeeklyScheduleData
+        .map(d => d.name)
+        .sort((a, b) => a.localeCompare(b, 'tr-TR'));
 
     function loadMasterStudentList() {
         try {
             const saved = JSON.parse(localStorage.getItem(MASTER_LIST_KEY));
-            if (Array.isArray(saved)) return saved;
+            if (Array.isArray(saved) && saved.length > 0) return saved;
         } catch (e) {}
         return [...defaultMasterStudentList];
     }
@@ -1974,6 +2368,172 @@
     }
 
     const masterStudentList = loadMasterStudentList();
+
+    // Seçili tarihin gün bilgisini döndür (0: Pazar, 1: Pazartesi ... 6: Cumartesi)
+    function getSelectedDayInfo() {
+        const dateEl = document.getElementById('dateInput');
+        const val = (dateEl && dateEl.value ? dateEl.value : getLocalTodayIso()).trim();
+        const m = val.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        let dt = new Date();
+        if (m) {
+            dt = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+        }
+        const dayIdx = dt.getDay();
+        const dayNames = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+        const isWeekend = (dayIdx === 0 || dayIdx === 6);
+        return {
+            dayIdx,
+            dayKey: String(dayIdx),
+            name: dayNames[dayIdx],
+            isWeekend
+        };
+    }
+
+    function isCurrentDateWeekend() {
+        return getSelectedDayInfo().isWeekend;
+    }
+
+    // Bir öğrencinin ilgili gündeki haftalık program vardiyasını döndür ("" ise o gün çalışmıyor)
+    function getWeeklyShiftForStudent(studentName, dayKey = null) {
+        const dKey = dayKey || getSelectedDayInfo().dayKey;
+        if (dKey === '0' || dKey === '6') return '';
+        const key = normalizeTr(studentName);
+        if (weeklyScheduleMap[key] && weeklyScheduleMap[key][dKey] !== undefined) {
+            return weeklyScheduleMap[key][dKey];
+        }
+        return '';
+    }
+
+    // Tarih ve Haftalık Program yanındaki Pzt-Cum sayı rozetlerini otomatik güncelle
+    function updateHeaderWeeklyDayStats() {
+        const headerStatsBox = document.getElementById('headerWeeklyDayStats');
+        if (!headerStatsBox) return;
+        const dayCounts = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
+        masterStudentList.forEach(name => {
+            const key = normalizeTr(name);
+            const sched = weeklyScheduleMap[key] || {};
+            ['1', '2', '3', '4', '5'].forEach(dk => {
+                if (sched[dk]) dayCounts[dk]++;
+            });
+        });
+        headerStatsBox.innerHTML = `
+            <span class="weekly-day-stat-pill">Pzt: ${dayCounts['1']}</span>
+            <span class="weekly-day-stat-pill">Sal: ${dayCounts['2']}</span>
+            <span class="weekly-day-stat-pill">Çar: ${dayCounts['3']}</span>
+            <span class="weekly-day-stat-pill">Per: ${dayCounts['4']}</span>
+            <span class="weekly-day-stat-pill">Cum: ${dayCounts['5']}</span>
+        `;
+    }
+
+    // Haftalık program düzenleme penceresini aç
+    function openWeeklyScheduleModal() {
+        closeAllDropdowns();
+        document.getElementById('weeklySearchInput').value = '';
+        renderWeeklyScheduleTable();
+        document.getElementById('weeklyModalOverlay').classList.add('active');
+    }
+
+    function closeWeeklyScheduleModal() {
+        document.getElementById('weeklyModalOverlay').classList.remove('active');
+    }
+
+    function renderWeeklyScheduleTable() {
+        const tbody = document.getElementById('weeklyScheduleTbody');
+        const statsBox = document.getElementById('weeklyDayStats');
+        const filterQ = (document.getElementById('weeklySearchInput').value || '').toLocaleLowerCase('tr-TR');
+
+        const dayCounts = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
+        masterStudentList.forEach(name => {
+            const key = normalizeTr(name);
+            const sched = weeklyScheduleMap[key] || {};
+            ['1', '2', '3', '4', '5'].forEach(dk => {
+                if (sched[dk]) dayCounts[dk]++;
+            });
+        });
+
+        const pillsHtml = `
+            <span class="weekly-day-stat-pill">Pzt: ${dayCounts['1']}</span>
+            <span class="weekly-day-stat-pill">Sal: ${dayCounts['2']}</span>
+            <span class="weekly-day-stat-pill">Çar: ${dayCounts['3']}</span>
+            <span class="weekly-day-stat-pill">Per: ${dayCounts['4']}</span>
+            <span class="weekly-day-stat-pill">Cum: ${dayCounts['5']}</span>
+        `;
+        statsBox.innerHTML = pillsHtml;
+        const headerStatsBox = document.getElementById('headerWeeklyDayStats');
+        if (headerStatsBox) headerStatsBox.innerHTML = pillsHtml;
+
+        tbody.innerHTML = '';
+        masterStudentList.forEach((name, idx) => {
+            if (filterQ && !name.toLocaleLowerCase('tr-TR').includes(filterQ)) return;
+            const key = normalizeTr(name);
+            if (!weeklyScheduleMap[key]) {
+                weeklyScheduleMap[key] = { '1': '', '2': '', '3': '', '4': '', '5': '' };
+            }
+            const sched = weeklyScheduleMap[key];
+
+            const tr = document.createElement('tr');
+            let cellsHtml = `<td><strong>${idx + 1}</strong></td><td><strong>${name}</strong></td>`;
+            ['1', '2', '3', '4', '5'].forEach(dk => {
+                const val = sched[dk] || '';
+                const cls = val === 'S.Y.' ? 'shift-sy' : (val === 'Ö.S.' ? 'shift-os' : (val === 'T' ? 'shift-t' : 'shift-empty'));
+                cellsHtml += `
+                    <td>
+                        <select class="weekly-shift-select ${cls}" onchange="onWeeklyCellChange('${key}', '${dk}', this)">
+                            <option value="" ${val === '' ? 'selected' : ''}>-</option>
+                            <option value="S.Y." ${val === 'S.Y.' ? 'selected' : ''}>S.Y.</option>
+                            <option value="Ö.S." ${val === 'Ö.S.' ? 'selected' : ''}>Ö.S.</option>
+                            <option value="T" ${val === 'T' ? 'selected' : ''}>T</option>
+                        </select>
+                    </td>
+                `;
+            });
+            tr.innerHTML = cellsHtml;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function onWeeklyCellChange(studentKey, dayKey, selectEl) {
+        const newVal = selectEl.value;
+        if (!weeklyScheduleMap[studentKey]) {
+            weeklyScheduleMap[studentKey] = { '1': '', '2': '', '3': '', '4': '', '5': '' };
+        }
+        weeklyScheduleMap[studentKey][dayKey] = newVal;
+        saveWeeklyScheduleMap(weeklyScheduleMap);
+        updateHeaderWeeklyDayStats();
+
+        selectEl.classList.remove('shift-empty', 'shift-sy', 'shift-os', 'shift-t');
+        if (newVal === 'S.Y.') selectEl.classList.add('shift-sy');
+        else if (newVal === 'Ö.S.') selectEl.classList.add('shift-os');
+        else if (newVal === 'T') selectEl.classList.add('shift-t');
+        else selectEl.classList.add('shift-empty');
+
+        const activeDay = getSelectedDayInfo();
+        if (!activeDay.isWeekend && activeDay.dayKey === dayKey) {
+            syncCurrentDateWithWeeklySchedule(false);
+        }
+        renderWeeklyScheduleTable();
+    }
+
+    function resetWeeklyScheduleToDefault() {
+        weeklyScheduleMap = buildDefaultWeeklyScheduleMap();
+        saveWeeklyScheduleMap(weeklyScheduleMap);
+        updateHeaderWeeklyDayStats();
+        renderWeeklyScheduleTable();
+        if (!isCurrentDateWeekend()) {
+            syncCurrentDateWithWeeklySchedule(true);
+        }
+        showRotateToastMessage('Haftalık program Excel varsayılanına döndürüldü.');
+    }
+
+    function reapplyWeeklyScheduleToCurrentDate() {
+        if (isCurrentDateWeekend()) {
+            showRotateToastMessage('Seçili tarih hafta sonu olduğu için program uygulanmadı.');
+            return;
+        }
+        syncCurrentDateWithWeeklySchedule(true);
+        closeWeeklyScheduleModal();
+        showRotateToastMessage('Mevcut gün haftalık programa göre yenilendi.');
+    }
 
     function loadMasterShiftsMap() {
         try {
@@ -2000,6 +2560,10 @@
             }
         });
         if (foundShift) return foundShift;
+
+        const weeklyShift = getWeeklyShiftForStudent(studentName);
+        if (weeklyShift) return weeklyShift;
+
         const mapObj = loadMasterShiftsMap();
         return mapObj[key] || 'S.Y.';
     }
@@ -2020,6 +2584,12 @@
         const mapObj = loadMasterShiftsMap();
         mapObj[key] = newShift;
         saveMasterShiftsMap(mapObj);
+
+        const dayInfo = getSelectedDayInfo();
+        if (!dayInfo.isWeekend && weeklyScheduleMap[key] && weeklyScheduleMap[key][dayInfo.dayKey]) {
+            weeklyScheduleMap[key][dayInfo.dayKey] = newShift;
+            saveWeeklyScheduleMap(weeklyScheduleMap);
+        }
 
         let updatedOnHome = false;
         document.querySelectorAll('#programGrid .student-list li').forEach(li => {
@@ -2042,7 +2612,6 @@
         }
     }
 
-    // Tarih bazlı pasif (o gün gelmeyen) öğrenci kayıtlarını oku/kaydet
     function loadAbsentStudentsMap() {
         try {
             return JSON.parse(localStorage.getItem(ABSENT_STUDENTS_KEY)) || {};
@@ -2071,22 +2640,38 @@
         } catch (e) {}
     }
 
-    // Aktif tarih için pasif öğrencilerin normalize edilmiş anahtar kümesini döndür
     function getAbsentSetForCurrentDate() {
         const currentDate = getCurrentDateText();
+        const dayInfo = getSelectedDayInfo();
+        const fixedKeyMap = getFixedStudentKeysForDay(dayInfo.dayKey);
         const mapObj = loadAbsentStudentsMap();
-        const arr = Array.isArray(mapObj[currentDate]) ? mapObj[currentDate] : [];
-        return new Set(arr);
+        const manualArr = Array.isArray(mapObj[currentDate]) ? mapObj[currentDate] : [];
+        const resultSet = new Set(manualArr);
+
+        masterStudentList.forEach(name => {
+            const key = normalizeTr(name);
+            if (fixedKeyMap.has(key)) return;
+            const wShift = getWeeklyShiftForStudent(name, dayInfo.dayKey);
+            if (!wShift) {
+                resultSet.add(key);
+            }
+        });
+
+        return resultSet;
     }
 
-    // Ekrandaki kartlardan o gün pasif olan öğrencileri temizle
     function purgeAbsentStudentsFromCards() {
+        const dayInfo = getSelectedDayInfo();
+        const fixedKeyMap = getFixedStudentKeysForDay(dayInfo.dayKey);
         const absentKeys = getAbsentSetForCurrentDate();
         if (absentKeys.size === 0) return false;
         let removedAny = false;
         document.querySelectorAll('#programGrid .student-list li').forEach(li => {
             const nameEl = li.querySelector('.student-name');
-            if (nameEl && absentKeys.has(normalizeTr(nameEl.innerText))) {
+            if (!nameEl) return;
+            const key = normalizeTr(nameEl.innerText);
+            if (fixedKeyMap.has(key)) return;
+            if (absentKeys.has(key)) {
                 li.remove();
                 removedAny = true;
             }
@@ -2097,7 +2682,6 @@
         return removedAny;
     }
 
-    // Tekil birimin yanındaki yinele (↻) butonuna basıldığında seçili sayıya göre listeyi güncelle
     function applyUnitQuotaChange(btnEl) {
         const card = btnEl.closest('.card');
         if (!card) return;
@@ -2138,7 +2722,7 @@
             populateStudentDropdown();
 
             if (toAdd.length < needed) {
-                showRotateToastMessage(`Görevli olmayan aktif öğrenci yetersiz olduğu için ${toAdd.length} kişi eklendi.`);
+                showRotateToastMessage(`O gün aktif görevli olmayan öğrenci yetersiz olduğu için ${toAdd.length} kişi eklendi.`);
             } else {
                 showRotateToastMessage(`${unitTitle} listesi ${targetCount} kişiye tamamlandı.`);
             }
@@ -2148,51 +2732,100 @@
         }
     }
 
-    // Görevli öğrenci sayısı az olduğunda, görevli sayısı en yüksek olandan az olana doğru olanlardan
-    // herhangi birilerini alarak kontenjanı eksik veya hiç görevli olmayan birimlere otomatik atayıp sayıyı tamamla
-    function fillEmptyUnitsFromCrowdedUnits() {
+    function distributeStudentsAcrossUnits(studentEntries) {
         const cards = Array.from(document.querySelectorAll('#programGrid .card'));
+        cards.forEach(c => { c.querySelector('.student-list').innerHTML = ''; });
+
+        if (!studentEntries || studentEntries.length === 0) {
+            renumberStudents();
+            return;
+        }
+
         const unitInfos = cards.map(card => {
             const sel = card.querySelector('.unit-quota-select');
             const quota = sel ? (parseInt(sel.value, 10) || 0) : 0;
-            return { card, quota };
-        }).filter(u => u.quota > 0);
+            return { card, listEl: card.querySelector('.student-list'), quota, assigned: 0 };
+        });
+
+        const totalQuota = unitInfos.reduce((sum, u) => sum + u.quota, 0);
+        const totalStudents = studentEntries.length;
+
+        if (totalQuota > 0) {
+            const targets = unitInfos.map(u => (u.quota / totalQuota) * totalStudents);
+            const floors = targets.map(t => Math.floor(t));
+            let remaining = totalStudents - floors.reduce((a, b) => a + b, 0);
+
+            const remainders = targets
+                .map((t, idx) => ({ idx, rem: t - floors[idx], quota: unitInfos[idx].quota }))
+                .sort((a, b) => b.rem - a.rem || b.quota - a.quota);
+
+            for (let i = 0; i < remaining; i++) {
+                floors[remainders[i % remainders.length].idx]++;
+            }
+
+            let stuCursor = 0;
+            unitInfos.forEach((u, idx) => {
+                const count = floors[idx];
+                for (let k = 0; k < count && stuCursor < totalStudents; k++) {
+                    const st = studentEntries[stuCursor++];
+                    u.listEl.appendChild(createStudentListItem(st.name, st.shift));
+                }
+            });
+        } else {
+            studentEntries.forEach((st, idx) => {
+                const u = unitInfos[idx % unitInfos.length];
+                u.listEl.appendChild(createStudentListItem(st.name, st.shift));
+            });
+        }
+
+        renumberStudents();
+    }
+
+    function fillEmptyUnitsFromCrowdedUnits() {
+        const cards = Array.from(document.querySelectorAll('#programGrid .card'));
+        const totalStudentsOnGrid = document.querySelectorAll('#programGrid .student-list li').length;
+        if (totalStudentsOnGrid === 0) return;
+
+        const dayFixed = getFixedAssignmentsForDay(getSelectedDayInfo().dayKey);
+        const unitInfos = cards.map(card => {
+            const unitTitle = card.querySelector('.unit-title').innerText.trim();
+            const sel = card.querySelector('.unit-quota-select');
+            const quota = sel ? (parseInt(sel.value, 10) || 0) : 0;
+            const isFixedUnit = Boolean(dayFixed[unitTitle] && dayFixed[unitTitle].length > 0);
+            return { card, quota, isFixedUnit };
+        }).filter(u => u.quota > 0 && !u.isFixedUnit);
 
         while (true) {
             const emptyUnits = unitInfos.filter(u => u.card.querySelectorAll('.student-list li').length === 0);
-            const underfilledUnits = unitInfos.filter(u => u.card.querySelectorAll('.student-list li').length < u.quota);
+            if (emptyUnits.length === 0) break;
 
-            const targetPool = emptyUnits.length > 0 ? emptyUnits : underfilledUnits;
-            if (targetPool.length === 0) break;
-
-            targetPool.sort((a, b) => a.card.querySelectorAll('.student-list li').length - b.card.querySelectorAll('.student-list li').length);
-            const targetUnit = targetPool[0];
-            const targetCount = targetUnit.card.querySelectorAll('.student-list li').length;
-
+            const targetUnit = emptyUnits[0];
             const donorUnits = unitInfos
-                .filter(u => u.card !== targetUnit.card && u.card.querySelectorAll('.student-list li').length >= targetCount + 2)
+                .filter(u => u.card !== targetUnit.card && u.card.querySelectorAll('.student-list li').length >= 2)
                 .sort((a, b) => b.card.querySelectorAll('.student-list li').length - a.card.querySelectorAll('.student-list li').length);
 
             if (donorUnits.length === 0) break;
 
             const richestUnit = donorUnits[0];
             const donorItems = Array.from(richestUnit.card.querySelectorAll('.student-list li'));
-            const randomIdx = Math.floor(Math.random() * donorItems.length);
-            const movedLi = donorItems[randomIdx];
-
+            const movedLi = donorItems[donorItems.length - 1];
             targetUnit.card.querySelector('.student-list').appendChild(movedLi);
         }
 
         renumberStudents();
     }
 
-    // Tüm Öğrenci Listesi menüsündeki - / + butonuyla öğrencinin o günkü pasiflik durumunu değiştir
     function toggleStudentAbsentToday(index, event) {
         if (event) event.stopPropagation();
+        if (isCurrentDateWeekend()) {
+            showRotateToastMessage('Hafta sonu günleri tatildir.');
+            return;
+        }
         const studentName = masterStudentList[index];
         if (!studentName) return;
 
         const key = normalizeTr(studentName);
+        const dayInfo = getSelectedDayInfo();
         const currentDate = getCurrentDateText();
         const mapObj = loadAbsentStudentsMap();
         const currentList = Array.isArray(mapObj[currentDate]) ? mapObj[currentDate] : [];
@@ -2200,27 +2833,33 @@
         const restoreMap = loadAbsentRestoreMap();
         if (!restoreMap[currentDate]) restoreMap[currentDate] = {};
 
-        if (absentSet.has(key)) {
+        const isWeeklyOff = !getWeeklyShiftForStudent(studentName, dayInfo.dayKey);
+        const currentlyAbsent = absentSet.has(key) || isWeeklyOff;
+
+        if (currentlyAbsent) {
             absentSet.delete(key);
             mapObj[currentDate] = Array.from(absentSet);
             saveAbsentStudentsMap(mapObj);
+
+            if (isWeeklyOff) {
+                if (!weeklyScheduleMap[key]) weeklyScheduleMap[key] = { '1': '', '2': '', '3': '', '4': '', '5': '' };
+                weeklyScheduleMap[key][dayInfo.dayKey] = 'S.Y.';
+                saveWeeklyScheduleMap(weeklyScheduleMap);
+                updateHeaderWeeklyDayStats();
+            }
 
             const alreadyAssigned = getActiveHomeStudentKeys().has(key);
             if (!alreadyAssigned) {
                 const savedInfo = restoreMap[currentDate][key];
                 const cards = Array.from(document.querySelectorAll('#programGrid .card'));
                 let targetCard = null;
-                let shiftVal = (savedInfo && savedInfo.shift) ? savedInfo.shift : getStudentPreferredShift(studentName);
+                let shiftVal = (savedInfo && savedInfo.shift) ? savedInfo.shift : getWeeklyShiftForStudent(studentName, dayInfo.dayKey) || 'S.Y.';
 
                 if (savedInfo && savedInfo.unit) {
                     targetCard = cards.find(c => c.querySelector('.unit-title').innerText.trim() === savedInfo.unit) || null;
                 }
                 if (!targetCard) {
-                    targetCard = cards.find(c => {
-                        const sel = c.querySelector('.unit-quota-select');
-                        const quota = sel ? (parseInt(sel.value, 10) || 0) : 999;
-                        return c.querySelectorAll('.student-list li').length < quota;
-                    }) || cards[0];
+                    targetCard = cards.slice().sort((a, b) => a.querySelectorAll('.student-list li').length - b.querySelectorAll('.student-list li').length)[0];
                 }
                 if (targetCard) {
                     const listEl = targetCard.querySelector('.student-list');
@@ -2259,7 +2898,6 @@
         populateStudentDropdown();
     }
 
-    // Birim kişi sayısı açılır kutularını doldur ve kayıtlı değerleri yükle
     function initUnitQuotaSelectors() {
         let savedQuotas = {};
         try {
@@ -2287,7 +2925,6 @@
         });
     }
 
-    // Seçilen birim kişi sayılarını kalıcı olarak kaydet
     function saveUnitQuotas() {
         const quotas = {};
         document.querySelectorAll('#programGrid .card').forEach(card => {
@@ -2302,34 +2939,6 @@
         } catch (e) {}
     }
 
-    // Ad SOYADI biçimlendirme yardımcısı
-    function formatAdSoyad(fullName) {
-        const clean = fullName.replace(/^\d+\.\s*/, '').trim();
-        const parts = clean.split(/\s+/);
-        if (parts.length === 0) return '';
-        if (parts.length === 1) {
-            return parts[0].charAt(0).toLocaleUpperCase('tr-TR') + parts[0].slice(1).toLocaleLowerCase('tr-TR');
-        }
-        const lastName = parts.pop().toLocaleUpperCase('tr-TR');
-        const firstNames = parts.map(p => p.charAt(0).toLocaleUpperCase('tr-TR') + p.slice(1).toLocaleLowerCase('tr-TR'));
-        return `${firstNames.join(' ')} ${lastName}`;
-    }
-
-    // Türkçe karakter normalizasyonu
-    function normalizeTr(str) {
-        return str
-            .replace(/^\d+\.\s*/, '')
-            .trim()
-            .toLocaleUpperCase('tr-TR')
-            .replace(/İ/g, 'I')
-            .replace(/Ş/g, 'S')
-            .replace(/Ğ/g, 'G')
-            .replace(/Ü/g, 'U')
-            .replace(/Ö/g, 'O')
-            .replace(/Ç/g, 'C');
-    }
-
-    // Ana sayfada yer alan öğrencilerin kümesi
     function getActiveHomeStudentKeys() {
         const activeKeys = new Set();
         document.querySelectorAll('#programGrid .student-name').forEach(nameEl => {
@@ -2338,20 +2947,18 @@
         return activeKeys;
     }
 
-    // YYYY-AA-GG formatını GG.AA.YYYY formatına çevir
     function isoToTrDate(isoStr) {
         const m = (isoStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (m) return `${m[3]}.${m[2]}.${m[1]}`;
-        return '15.12.2026';
+        return isoToTrDate(getLocalTodayIso());
     }
 
-    // Aktif tarih metnini GG.AA.YYYY olarak al
     function getCurrentDateText() {
-        const val = document.getElementById('dateInput').value.trim();
+        const dateEl = document.getElementById('dateInput');
+        const val = (dateEl && dateEl.value ? dateEl.value : getLocalTodayIso()).trim();
         return isoToTrDate(val);
     }
 
-    // Sistem saatine göre yerel YYYY-AA-GG tarihini döndür
     function getLocalTodayIso() {
         const now = new Date();
         const yyyy = now.getFullYear();
@@ -2360,7 +2967,6 @@
         return `${yyyy}-${mm}-${dd}`;
     }
 
-    // Sağ üst boş alana canlı "15 ARALIK 2026 - SALI - 21:21:53" bilgisini yazdır
     function updateLiveDateTimeDisplay() {
         const displayEl = document.getElementById('liveDateTimeDisplay');
         if (!displayEl) return;
@@ -2379,7 +2985,6 @@
 
     let lastKnownSystemDayIso = getLocalTodayIso();
 
-    // Gece saat 00:00'ı geçtiğinde tarihi otomatik olarak ertesi güne geçir
     function scheduleMidnightDateRollover() {
         updateLiveDateTimeDisplay();
         setInterval(() => {
@@ -2396,7 +3001,6 @@
         }, 1000);
     }
 
-    // Alt açıklama şeridindeki S.Y. / Ö.S. / T canlı sayaçlarını güncelle
     function updateShiftSummaryCounts() {
         let countSY = 0;
         let countOS = 0;
@@ -2416,7 +3020,6 @@
         if (tEl) tEl.textContent = `(${countT} Kişi)`;
     }
 
-    // Kayıtlı çalışma geçmişini oku
     function loadWorkHistory() {
         try {
             return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
@@ -2425,14 +3028,12 @@
         }
     }
 
-    // Çalışma geçmişini kaydet
     function saveWorkHistory(historyObj) {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(historyObj));
         } catch (e) {}
     }
 
-    // Günlük anlık görünümleri (tarih -> birim dağılımları) oku/kaydet
     function loadDailySnapshots() {
         try {
             return JSON.parse(localStorage.getItem(DAILY_SNAPSHOT_KEY)) || {};
@@ -2447,8 +3048,8 @@
         } catch (e) {}
     }
 
-    // Ekrandaki mevcut dağılımı o günün tarihiyle kayıt altına al
     function recordCurrentDateAssignments() {
+        if (isCurrentDateWeekend()) return;
         const currentDate = getCurrentDateText();
         const history = loadWorkHistory();
         const snapshots = loadDailySnapshots();
@@ -2499,194 +3100,249 @@
         updateShiftSummaryCounts();
     }
 
-    // Takvimden tarih seçildiğinde o tarihte görevli olan öğrenci dağılımını ekrana getir
-    function onDatePickerChange() {
-        const selectedDate = getCurrentDateText();
-        const snapshots = loadDailySnapshots();
-        const history = loadWorkHistory();
-        const cards = Array.from(document.querySelectorAll('#programGrid .card'));
-        const absentKeys = getAbsentSetForCurrentDate();
+    // Seçili günü haftalık programa göre otomatik senkronize et (sabit atamalar her zaman korunur)
+    function syncCurrentDateWithWeeklySchedule(forceReset = false) {
+        const dayInfo = getSelectedDayInfo();
+        const pill = document.getElementById('activeDayPill');
+        const weekendBanner = document.getElementById('weekendBanner');
+        const weekendTitle = document.getElementById('weekendBannerTitle');
+        const grid = document.getElementById('programGrid');
+        const legend = document.getElementById('legendBox');
 
-        if (snapshots[selectedDate]) {
-            const savedUnits = snapshots[selectedDate];
-            cards.forEach(card => {
-                const unitTitle = card.querySelector('.unit-title').innerText.trim();
-                const listEl = card.querySelector('.student-list');
-                const unitEntries = savedUnits[unitTitle] || [];
-                listEl.innerHTML = '';
-                unitEntries.forEach(entry => {
-                    if (!absentKeys.has(normalizeTr(entry.name))) {
-                        listEl.appendChild(createStudentListItem(entry.name, entry.shift || 'S.Y.'));
-                    }
-                });
-            });
-            renumberStudents();
-            fillEmptyUnitsFromCrowdedUnits();
+        if (dayInfo.isWeekend) {
+            if (pill) pill.textContent = `Seçili Gün: ${dayInfo.name} (Hafta Sonu Tatili)`;
+            if (weekendTitle) weekendTitle.textContent = `${dayInfo.name.toLocaleUpperCase('tr-TR')} - HAFTA SONU TATİLİ`;
+            weekendBanner.classList.add('active');
+            grid.style.display = 'none';
+            legend.style.display = 'none';
+            document.querySelectorAll('#programGrid .student-list').forEach(ul => { ul.innerHTML = ''; });
             updateShiftSummaryCounts();
             populateStudentDropdown();
             closeStudentHistory();
             return;
         }
 
-        const recordsByUnit = {};
-        let foundInHistory = false;
-        Object.values(history).forEach(stu => {
-            if (Array.isArray(stu.records)) {
-                stu.records.forEach(rec => {
-                    if (rec.date === selectedDate) {
-                        foundInHistory = true;
-                        if (!recordsByUnit[rec.unit]) recordsByUnit[rec.unit] = [];
-                        recordsByUnit[rec.unit].push({
-                            name: stu.displayName,
-                            shift: rec.shift || 'S.Y.'
-                        });
-                    }
-                });
+        weekendBanner.classList.remove('active');
+        grid.style.display = 'grid';
+        legend.style.display = 'flex';
+
+        const currentDate = getCurrentDateText();
+        const mapObj = loadAbsentStudentsMap();
+        const manualAbsentSet = new Set(Array.isArray(mapObj[currentDate]) ? mapObj[currentDate] : []);
+        const fixedKeyMap = getFixedStudentKeysForDay(dayInfo.dayKey);
+        const dayFixed = getFixedAssignmentsForDay(dayInfo.dayKey);
+
+        const expectedActive = [];
+        masterStudentList.forEach(name => {
+            const key = normalizeTr(name);
+            const fixedInfo = fixedKeyMap.get(key);
+            const wShift = fixedInfo ? fixedInfo.shift : getWeeklyShiftForStudent(name, dayInfo.dayKey);
+            if (wShift && (fixedInfo || !manualAbsentSet.has(key))) {
+                expectedActive.push({ name: formatAdSoyad(name), key, shift: wShift });
             }
         });
 
-        if (foundInHistory) {
+        if (pill) {
+            pill.textContent = `Seçili Gün: ${dayInfo.name} (${expectedActive.length} Öğrenci)`;
+        }
+
+        const snapshots = loadDailySnapshots();
+        if (!forceReset && snapshots[currentDate]) {
+            const savedUnits = snapshots[currentDate];
+            const cards = Array.from(document.querySelectorAll('#programGrid .card'));
+            const expectedMap = new Map(expectedActive.map(e => [e.key, e]));
+            const placedKeys = new Set();
+
             cards.forEach(card => {
                 const unitTitle = card.querySelector('.unit-title').innerText.trim();
+                const isFixedUnit = Boolean(dayFixed[unitTitle] && dayFixed[unitTitle].length > 0);
                 const listEl = card.querySelector('.student-list');
-                const unitEntries = recordsByUnit[unitTitle] || [];
+                const entries = savedUnits[unitTitle] || [];
                 listEl.innerHTML = '';
-                unitEntries.forEach(entry => {
-                    if (!absentKeys.has(normalizeTr(entry.name))) {
-                        listEl.appendChild(createStudentListItem(entry.name, entry.shift));
+                if (isFixedUnit) return;
+                entries.forEach(entry => {
+                    const eKey = normalizeTr(entry.name);
+                    if (fixedKeyMap.has(eKey)) return;
+                    if (expectedMap.has(eKey) && !placedKeys.has(eKey)) {
+                        const shiftToUse = expectedMap.get(eKey).shift || entry.shift || 'S.Y.';
+                        listEl.appendChild(createStudentListItem(entry.name, shiftToUse));
+                        placedKeys.add(eKey);
                     }
                 });
             });
+
+            enforceFixedAssignmentsOnGrid(dayInfo.dayKey);
+
+            expectedActive.forEach(exp => {
+                if (fixedKeyMap.has(exp.key)) return;
+                if (!placedKeys.has(exp.key)) {
+                    const targetCard = cards
+                        .filter(c => !dayFixed[c.querySelector('.unit-title').innerText.trim()])
+                        .sort((a, b) => a.querySelectorAll('.student-list li').length - b.querySelectorAll('.student-list li').length)[0] || cards[0];
+                    if (targetCard) {
+                        targetCard.querySelector('.student-list').appendChild(createStudentListItem(exp.name, exp.shift));
+                    }
+                }
+            });
+
             renumberStudents();
-            fillEmptyUnitsFromCrowdedUnits();
-            updateShiftSummaryCounts();
+            recordCurrentDateAssignments();
             populateStudentDropdown();
             closeStudentHistory();
             return;
         }
 
-        purgeAbsentStudentsFromCards();
-        fillEmptyUnitsFromCrowdedUnits();
-        recordCurrentDateAssignments();
-        populateStudentDropdown();
+        rotateStudentUnits();
         closeStudentHistory();
     }
 
-    // Her birimin başlığındaki açılır nümerik kişi sayısına göre öğrencileri farklı birimlere dağıt
+    // Takvimden tarih seçildiğinde o günün haftalık çalışma programını otomatik yükle
+    function onDatePickerChange() {
+        syncCurrentDateWithWeeklySchedule(false);
+    }
+
+    // Sabit öğrencileri kendi birimlerinde KESİN sabit tutarak, kalanları S.Y. / Ö.S. / T sürekliliğine göre dağıt
     function rotateStudentUnits() {
+        if (isCurrentDateWeekend()) return;
         purgeAbsentStudentsFromCards();
         recordCurrentDateAssignments();
 
+        const dayInfo = getSelectedDayInfo();
         const sameDayAbsentKeys = getAbsentSetForCurrentDate();
+        const dayFixed = getFixedAssignmentsForDay(dayInfo.dayKey);
+        const fixedKeyMap = getFixedStudentKeysForDay(dayInfo.dayKey);
 
         const cards = Array.from(document.querySelectorAll('#programGrid .card'));
-        const unitSlots = [];
-        const students = [];
         const history = loadWorkHistory();
-        const presentKeys = new Set();
 
+        const currentUnitByStudentKey = new Map();
         cards.forEach((card, unitIdx) => {
             const unitTitle = card.querySelector('.unit-title').innerText.trim();
-            const listEl = card.querySelector('.student-list');
-            const quotaSelect = card.querySelector('.unit-quota-select');
-            const quota = quotaSelect ? (parseInt(quotaSelect.value, 10) || 0) : listEl.querySelectorAll('li').length;
-
-            for (let s = 0; s < quota; s++) {
-                unitSlots.push({ unitIdx, unitTitle, listEl });
-            }
-
-            const items = Array.from(listEl.querySelectorAll('li'));
-            items.forEach(li => {
-                const formattedName = formatAdSoyad(li.querySelector('.student-name').innerText);
-                const shift = li.querySelector('select.badge').value;
-                const key = normalizeTr(formattedName);
-                presentKeys.add(key);
-
-                if (sameDayAbsentKeys.has(key)) return;
-
-                const pastCounts = {};
-                if (history[key] && Array.isArray(history[key].records)) {
-                    history[key].records.forEach(rec => {
-                        pastCounts[rec.unit] = (pastCounts[rec.unit] || 0) + 1;
-                    });
-                }
-
-                students.push({
-                    rawName: formattedName,
-                    shift,
-                    currentUnitIdx: unitIdx,
-                    currentUnitTitle: unitTitle,
-                    pastCounts
-                });
+            card.querySelectorAll('.student-list li').forEach(li => {
+                const key = normalizeTr(li.querySelector('.student-name').innerText);
+                currentUnitByStudentKey.set(key, { unitIdx, unitTitle });
             });
         });
 
+        const movableStudents = [];
         masterStudentList.forEach(mName => {
             const mKey = normalizeTr(mName);
-            if (!presentKeys.has(mKey) && !sameDayAbsentKeys.has(mKey) && students.length < unitSlots.length) {
-                const pastCounts = {};
-                if (history[mKey] && Array.isArray(history[mKey].records)) {
-                    history[mKey].records.forEach(rec => {
-                        pastCounts[rec.unit] = (pastCounts[rec.unit] || 0) + 1;
-                    });
-                }
+            if (fixedKeyMap.has(mKey)) return;
+            if (sameDayAbsentKeys.has(mKey)) return;
+            const wShift = getWeeklyShiftForStudent(mName, dayInfo.dayKey) || getStudentPreferredShift(mName);
+            if (!wShift) return;
 
-                students.push({
-                    rawName: formatAdSoyad(mName),
-                    shift: getStudentPreferredShift(mName),
-                    currentUnitIdx: -1,
-                    currentUnitTitle: '',
-                    pastCounts
+            const pastCounts = {};
+            if (history[mKey] && Array.isArray(history[mKey].records)) {
+                history[mKey].records.forEach(rec => {
+                    pastCounts[rec.unit] = (pastCounts[rec.unit] || 0) + 1;
                 });
             }
+
+            const curInfo = currentUnitByStudentKey.get(mKey) || { unitIdx: -1, unitTitle: '' };
+            movableStudents.push({
+                rawName: formatAdSoyad(mName),
+                shift: wShift,
+                currentUnitIdx: curInfo.unitIdx,
+                currentUnitTitle: curInfo.unitTitle,
+                pastCounts
+            });
         });
 
-        if (unitSlots.length === 0 || students.length === 0) {
-            cards.forEach(card => {
-                card.querySelector('.student-list').innerHTML = '';
-            });
+        cards.forEach(card => {
+            card.querySelector('.student-list').innerHTML = '';
+        });
+        enforceFixedAssignmentsOnGrid(dayInfo.dayKey);
+
+        const flexibleUnits = cards
+            .map((card, unitIdx) => {
+                const unitTitle = card.querySelector('.unit-title').innerText.trim();
+                const sel = card.querySelector('.unit-quota-select');
+                const quota = sel ? (parseInt(sel.value, 10) || 0) : 1;
+                const isFixedUnit = Boolean(dayFixed[unitTitle] && dayFixed[unitTitle].length > 0);
+                return { unitIdx, unitTitle, listEl: card.querySelector('.student-list'), quota, isFixedUnit };
+            })
+            .filter(u => !u.isFixedUnit);
+
+        if (movableStudents.length === 0 || flexibleUnits.length === 0) {
             renumberStudents();
             recordCurrentDateAssignments();
             populateStudentDropdown();
             return;
         }
 
+        const totalQuota = flexibleUnits.reduce((s, u) => s + u.quota, 0) || flexibleUnits.length;
+        const targets = flexibleUnits.map(u => (u.quota / totalQuota) * movableStudents.length);
+        const floors = targets.map(t => Math.floor(t));
+        let remCount = movableStudents.length - floors.reduce((a, b) => a + b, 0);
+        const remOrder = targets
+            .map((t, idx) => ({ idx, rem: t - floors[idx], quota: flexibleUnits[idx].quota }))
+            .sort((a, b) => b.rem - a.rem || b.quota - a.quota);
+
+        for (let i = 0; i < remCount; i++) {
+            floors[remOrder[i % remOrder.length].idx]++;
+        }
+
+        const unitSlots = [];
+        flexibleUnits.forEach((u, idx) => {
+            for (let k = 0; k < floors[idx]; k++) {
+                unitSlots.push({ unitIdx: u.unitIdx, unitTitle: u.unitTitle, listEl: u.listEl });
+            }
+        });
+
         let bestAssignment = null;
         let bestScore = Infinity;
 
-        for (let attempt = 0; attempt < 350; attempt++) {
-            const candidate = [...students];
+        for (let attempt = 0; attempt < 900; attempt++) {
+            const candidate = [...movableStudents];
             for (let i = candidate.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [candidate[i], candidate[j]] = [candidate[j], candidate[i]];
             }
 
             const activeLen = Math.min(candidate.length, unitSlots.length);
-
-            for (let i = 0; i < activeLen; i++) {
-                if (candidate[i].currentUnitIdx === unitSlots[i].unitIdx) {
-                    for (let j = 0; j < candidate.length; j++) {
-                        if (i === j) continue;
-                        const targetSlotJUnit = j < unitSlots.length ? unitSlots[j].unitIdx : -2;
-                        if (
-                            candidate[j].currentUnitIdx !== unitSlots[i].unitIdx &&
-                            candidate[i].currentUnitIdx !== targetSlotJUnit
-                        ) {
-                            [candidate[i], candidate[j]] = [candidate[j], candidate[i]];
-                            break;
-                        }
-                    }
-                }
-            }
-
+            const unitShiftCounts = {};
             let score = 0;
+
             for (let i = 0; i < activeLen; i++) {
-                const targetUnit = unitSlots[i].unitTitle;
-                if (candidate[i].currentUnitIdx === unitSlots[i].unitIdx) {
+                const slot = unitSlots[i];
+                const stu = candidate[i];
+                if (!unitShiftCounts[slot.unitTitle]) {
+                    unitShiftCounts[slot.unitTitle] = { 'S.Y.': 0, 'Ö.S.': 0, 'T': 0, total: 0 };
+                }
+                unitShiftCounts[slot.unitTitle][stu.shift] = (unitShiftCounts[slot.unitTitle][stu.shift] || 0) + 1;
+                unitShiftCounts[slot.unitTitle].total++;
+
+                if (stu.currentUnitIdx === slot.unitIdx) {
                     score += 1000;
                 }
-                score += (candidate[i].pastCounts[targetUnit] || 0) * 10;
+                score += (stu.pastCounts[slot.unitTitle] || 0) * 10;
             }
+
+            Object.keys(unitShiftCounts).forEach(uTitle => {
+                const sc = unitShiftCounts[uTitle];
+                // Süreklilik kontrolü: Birimde 2+ kişi varsa hem sabah (S.Y. veya T) hem öğleden sonra (Ö.S. veya T) olmalı
+                if (sc.total >= 2) {
+                    const hasMorning = (sc['S.Y.'] + sc['T']) >= 1;
+                    const hasAfternoon = (sc['Ö.S.'] + sc['T']) >= 1;
+                    if (!hasMorning || !hasAfternoon) {
+                        score += 5000;
+                    }
+                    // Hepsi aynı vardiya (ör. 3'ü de Ö.S.) ise ekstra ağır ceza
+                    if (sc['S.Y.'] === sc.total || sc['Ö.S.'] === sc.total) {
+                        score += 4000;
+                    }
+                }
+                const diffSYOS = Math.abs(sc['S.Y.'] - sc['Ö.S.']);
+                if (diffSYOS > 1) {
+                    score += (diffSYOS - 1) * 350;
+                } else if (diffSYOS === 1) {
+                    score += 40;
+                }
+                if (sc['T'] >= 2) {
+                    score += (sc['T'] - 1) * 200;
+                }
+            });
 
             if (score < bestScore) {
                 bestScore = score;
@@ -2695,27 +3351,22 @@
             }
         }
 
-        if (!bestAssignment) return;
+        if (bestAssignment) {
+            bestAssignment.forEach((stu, idx) => {
+                const sKey = normalizeTr(stu.rawName);
+                if (fixedKeyMap.has(sKey)) return;
+                if (sameDayAbsentKeys.has(sKey)) return;
+                unitSlots[idx].listEl.appendChild(createStudentListItem(stu.rawName, stu.shift));
+            });
+        }
 
-        cards.forEach(card => {
-            card.querySelector('.student-list').innerHTML = '';
-        });
-
-        bestAssignment.forEach((stu, idx) => {
-            if (sameDayAbsentKeys.has(normalizeTr(stu.rawName))) return;
-            const targetList = unitSlots[idx].listEl;
-            const newLi = createStudentListItem(stu.rawName, stu.shift);
-            targetList.appendChild(newLi);
-        });
-
+        // Son güvence: sabit öğrencileri tekrar kilitle
+        enforceFixedAssignmentsOnGrid(dayInfo.dayKey);
         renumberStudents();
-        purgeAbsentStudentsFromCards();
-        fillEmptyUnitsFromCrowdedUnits();
         recordCurrentDateAssignments();
         populateStudentDropdown();
     }
 
-    // Öğrenci Çalışma Geçmişi Tablosunu Çiz
     function renderStudentHistoryView(rawName) {
         currentHistoryStudentName = rawName;
         const key = normalizeTr(rawName);
@@ -2725,6 +3376,7 @@
         closeAllDropdowns();
         document.getElementById('programGrid').style.display = 'none';
         document.getElementById('legendBox').style.display = 'none';
+        document.getElementById('weekendBanner').classList.remove('active');
 
         const historyView = document.getElementById('historyView');
         historyView.classList.add('active');
@@ -2774,17 +3426,17 @@
         `;
     }
 
-    // Öğrenci Çalışma Geçmişi Ekranını Aç
     function openStudentHistory(nameOrEl) {
         const rawName = typeof nameOrEl === 'string'
             ? nameOrEl
             : nameOrEl.innerText.replace(/^\d+\.\s*/, '').trim();
 
-        recordCurrentDateAssignments();
+        if (!isCurrentDateWeekend()) {
+            recordCurrentDateAssignments();
+        }
         renderStudentHistoryView(rawName);
     }
 
-    // Tekil çalışma geçmişi satırını sil
     function deleteHistoryRecord(recordIndex) {
         if (!currentHistoryStudentName) return;
         const key = normalizeTr(currentHistoryStudentName);
@@ -2796,7 +3448,6 @@
         renderStudentHistoryView(currentHistoryStudentName);
     }
 
-    // Açık olan öğrencinin tüm çalışma geçmişini temizle
     function clearCurrentStudentHistory() {
         if (!currentHistoryStudentName) return;
         const key = normalizeTr(currentHistoryStudentName);
@@ -2808,7 +3459,6 @@
         renderStudentHistoryView(currentHistoryStudentName);
     }
 
-    // Tüm öğrencilerin çalışma geçmişini temizle
     function clearAllStudentsHistory() {
         saveWorkHistory({});
         saveDailySnapshots({});
@@ -2817,14 +3467,19 @@
         }
     }
 
-    // Ana Sayfaya Geri Dön
     function closeStudentHistory() {
         document.getElementById('historyView').classList.remove('active');
-        document.getElementById('programGrid').style.display = 'grid';
-        document.getElementById('legendBox').style.display = 'flex';
+        if (isCurrentDateWeekend()) {
+            document.getElementById('weekendBanner').classList.add('active');
+            document.getElementById('programGrid').style.display = 'none';
+            document.getElementById('legendBox').style.display = 'none';
+        } else {
+            document.getElementById('weekendBanner').classList.remove('active');
+            document.getElementById('programGrid').style.display = 'grid';
+            document.getElementById('legendBox').style.display = 'flex';
+        }
     }
 
-    // Vardiya rozeti değiştiğinde rengini güncelle ve kaydet
     function updateBadgeStyle(selectEl) {
         selectEl.classList.remove('badge-sy', 'badge-os', 'badge-t');
         if (selectEl.value === 'S.Y.') {
@@ -2838,7 +3493,6 @@
         populateStudentDropdown();
     }
 
-    // Birim listesinden öğrenci çıkar
     function removeStudent(btnEl) {
         const li = btnEl.closest('li');
         if (li) {
@@ -2850,7 +3504,6 @@
         }
     }
 
-    // Ana listeden öğrenciyi tamamen sil
     function removeStudentFromMaster(index, event) {
         if (event) event.stopPropagation();
         const removedName = masterStudentList[index];
@@ -2859,6 +3512,10 @@
 
         masterStudentList.splice(index, 1);
         saveMasterStudentList();
+
+        delete weeklyScheduleMap[removedKey];
+        saveWeeklyScheduleMap(weeklyScheduleMap);
+        updateHeaderWeeklyDayStats();
 
         document.querySelectorAll('#programGrid .student-list li').forEach(li => {
             const nameEl = li.querySelector('.student-name');
@@ -2873,7 +3530,6 @@
         populateStudentDropdown();
     }
 
-    // Yeni öğrenci satırı elementi oluştur (Ad SOYADI formatında)
     function createStudentListItem(studentName, badgeValue = 'S.Y.') {
         const li = document.createElement('li');
         li.setAttribute('draggable', 'true');
@@ -2884,9 +3540,8 @@
         return li;
     }
 
-    // Tekil bir liste satırına sürükle-bırak olaylarını bağla
     function bindItemEvents(item) {
-        item.addEventListener('dragstart', function (e) {
+        item.addEventListener('dragstart', function () {
             draggedItem = this;
             draggedFromMasterName = null;
             setTimeout(() => this.classList.add('dragging'), 0);
@@ -2902,7 +3557,6 @@
         });
     }
 
-    // Sürükle-Bırak İşlemlerini Başlat
     function initDragAndDrop() {
         const listItems = document.querySelectorAll('.student-list li');
         const lists = document.querySelectorAll('.student-list');
@@ -3061,7 +3715,6 @@
             container.appendChild(item);
         });
 
-        // Görevli Öğrenci Listesi ve Sayısı
         const assignedEntries = [];
         document.querySelectorAll('#programGrid .card').forEach(card => {
             const unitTitle = card.querySelector('.unit-title').innerText.trim();
@@ -3087,7 +3740,6 @@
             });
         }
 
-        // Görevli Olmayan Öğrenci Listesi ve Sayısı (Pasif yapılanlar burada sabit kalır)
         const unassignedNames = masterStudentList.filter(name => !activeKeys.has(normalizeTr(name)));
         unassignedLabel.textContent = `Görevli Olmayan Öğrenci (${unassignedNames.length})`;
         unassignedContainer.innerHTML = '';
@@ -3132,18 +3784,30 @@
         if (!rawName) return;
 
         const formattedName = formatAdSoyad(rawName);
-        const exists = masterStudentList.some(n => normalizeTr(n) === normalizeTr(formattedName));
+        const key = normalizeTr(formattedName);
+        const exists = masterStudentList.some(n => normalizeTr(n) === key);
         if (!exists) {
             masterStudentList.push(formattedName);
             saveMasterStudentList();
+            weeklyScheduleMap[key] = { '1': 'S.Y.', '2': 'S.Y.', '3': 'S.Y.', '4': 'S.Y.', '5': 'S.Y.' };
+            saveWeeklyScheduleMap(weeklyScheduleMap);
+            updateHeaderWeeklyDayStats();
         }
 
-        const firstList = document.querySelector('.student-list');
-        if (firstList) {
-            const li = createStudentListItem(formattedName, getStudentPreferredShift(formattedName));
-            firstList.appendChild(li);
-            renumberStudents();
-            recordCurrentDateAssignments();
+        if (!isCurrentDateWeekend()) {
+            const dayInfo = getSelectedDayInfo();
+            if (weeklyScheduleMap[key] && !weeklyScheduleMap[key][dayInfo.dayKey]) {
+                weeklyScheduleMap[key][dayInfo.dayKey] = 'S.Y.';
+                saveWeeklyScheduleMap(weeklyScheduleMap);
+                updateHeaderWeeklyDayStats();
+            }
+            const firstList = document.querySelector('.student-list');
+            if (firstList) {
+                const li = createStudentListItem(formattedName, getStudentPreferredShift(formattedName));
+                firstList.appendChild(li);
+                renumberStudents();
+                recordCurrentDateAssignments();
+            }
         }
 
         populateStudentDropdown();
@@ -3151,6 +3815,7 @@
     }
 
     function filterList() {
+        if (isCurrentDateWeekend()) return;
         closeStudentHistory();
         const input = document.getElementById('searchInput').value.toLocaleLowerCase('tr-TR');
         const cards = document.querySelectorAll('.card');
@@ -3179,13 +3844,15 @@
         });
     }
 
-    // Sayfa yüklendiğinde çalıştır
+    // Sayfa yüklendiğinde bugünün tarihini otomatik ayarla ve başlat
+    const initialDateEl = document.getElementById('dateInput');
+    if (initialDateEl) {
+        initialDateEl.value = getLocalTodayIso();
+    }
     initUnitQuotaSelectors();
     initDragAndDrop();
-    purgeAbsentStudentsFromCards();
-    fillEmptyUnitsFromCrowdedUnits();
-    populateStudentDropdown();
-    recordCurrentDateAssignments();
+    updateHeaderWeeklyDayStats();
+    syncCurrentDateWithWeeklySchedule(false);
     scheduleMidnightDateRollover();
 </script>
 
