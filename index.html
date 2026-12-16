@@ -1,0 +1,3193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBF İŞKUR Çalışma Programı - 15.12.2026</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            /* Mavi - Kırmızı Gradyan Arka Plan */
+            background: linear-gradient(135deg, #0f2027, #203a43, #1e3c72, #8e0e00, #c31432);
+            background-size: 300% 300%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            padding: 25px;
+            color: #1f2937;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Giriş Ekranı */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #c31432 52%, #ffffff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .login-overlay.hidden {
+            display: none;
+        }
+
+        .login-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 390px;
+            border-radius: 26px;
+            padding: 40px 34px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+
+        .login-lock-icon {
+            width: 64px;
+            height: 64px;
+            background: #2563eb;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .login-card h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #111827;
+            line-height: 1.4;
+            margin-bottom: 28px;
+            letter-spacing: 0.3px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px 18px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 14px;
+            font-size: 1rem;
+            text-align: center;
+            color: #1f2937;
+            outline: none;
+            margin-bottom: 16px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .login-input::placeholder {
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .login-input:focus {
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px 18px;
+            background: #3b82f6;
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .login-btn:hover {
+            background: #2563eb;
+        }
+
+        .login-btn:active {
+            transform: scale(0.99);
+        }
+
+        .login-error {
+            color: #dc2626;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 12px;
+            min-height: 20px;
+        }
+
+        /* Görev Yeri Değiştirme Onay Kutusu ve Dönen Yükleme Ekranı */
+        .rotate-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .rotate-modal-overlay.active {
+            display: flex;
+        }
+
+        .rotate-confirm-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 390px;
+            border-radius: 18px;
+            padding: 28px 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .rotate-confirm-card h3 {
+            font-size: 1.15rem;
+            color: #111827;
+            margin-bottom: 10px;
+        }
+
+        .rotate-confirm-card p {
+            font-size: 0.98rem;
+            color: #374151;
+            margin-bottom: 22px;
+            font-weight: 500;
+        }
+
+        .rotate-confirm-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn-confirm-yes {
+            background: #0f766e;
+            color: #ffffff;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn-confirm-no {
+            background: #dc2626;
+            color: #ffffff;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn-confirm-yes:hover, .btn-confirm-no:hover {
+            opacity: 0.92;
+        }
+
+        .btn-confirm-yes:active, .btn-confirm-no:active {
+            transform: scale(0.98);
+        }
+
+        .rotate-spinner-box {
+            background: rgba(255, 255, 255, 0.96);
+            padding: 28px 36px;
+            border-radius: 18px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            text-align: center;
+        }
+
+        .rotate-spinner-box.active {
+            display: flex;
+        }
+
+        .rotate-spinner {
+            width: 58px;
+            height: 58px;
+            border: 6px solid #e5e7eb;
+            border-top-color: #1e3c72;
+            border-right-color: #b91c1c;
+            border-radius: 50%;
+        }
+
+        .rotate-spinner.spinning {
+            animation: spinLoader 0.85s linear 3;
+        }
+
+        @keyframes spinLoader {
+            to { transform: rotate(360deg); }
+        }
+
+        .rotate-spinner-text {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        /* Yazdırma & Net Görsel Önizleme / Büyütme / WhatsApp Kopyalama Penceresi */
+        .print-preview-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(5px);
+            display: none;
+            flex-direction: column;
+            z-index: 10002;
+        }
+
+        .print-preview-overlay.active {
+            display: flex;
+        }
+
+        .print-preview-toolbar {
+            background: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+            z-index: 2;
+        }
+
+        .print-preview-hint {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .print-preview-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-copy-whatsapp {
+            background: #16a34a;
+            color: #ffffff;
+            padding: 9px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-copy-whatsapp:hover {
+            background: #15803d;
+        }
+
+        .btn-zoom-toggle {
+            background: #2563eb;
+            color: #ffffff;
+            padding: 9px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-zoom-toggle:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-native-print {
+            background: #1e3c72;
+            color: #ffffff;
+            padding: 9px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-close-preview {
+            background: #dc2626;
+            color: #ffffff;
+            padding: 9px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .print-preview-stage {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .print-preview-stage.zoomed {
+            align-items: flex-start;
+            justify-content: flex-start;
+        }
+
+        .print-preview-img {
+            max-width: 96%;
+            max-height: calc(100vh - 105px);
+            border-radius: 10px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+            background: #ffffff;
+            display: block;
+            margin: auto;
+        }
+
+        .print-preview-stage.zoomed .print-preview-img {
+            max-width: none;
+            max-height: none;
+            width: 1920px;
+            height: auto;
+            cursor: zoom-out;
+        }
+
+        /* Kısa Bilgilendirme Mesajı (Toast) */
+        .rotate-toast {
+            position: fixed;
+            top: 28px;
+            left: 50%;
+            transform: translate(-50%, -16px);
+            background: #0f766e;
+            color: #ffffff;
+            padding: 13px 24px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 10005;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .rotate-toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Üst Başlık ve Kontrol Paneli */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+            position: relative;
+            z-index: 100;
+        }
+
+        .header-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+            gap: 15px;
+        }
+
+        .live-datetime-display {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #1e293b;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+            align-self: center;
+            margin-left: auto;
+        }
+
+        .btn-logout {
+            background: #dc2626;
+            color: #ffffff;
+            padding: 9px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-logout:hover {
+            background: #b91c1c;
+        }
+
+        .btn-logout:active {
+            transform: scale(0.98);
+        }
+
+        .title-group h1 {
+            font-size: 1.7rem;
+            color: #111827;
+            letter-spacing: 0.5px;
+        }
+
+        .title-group p {
+            color: #4b5563;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .status-dropdown-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .right-action-group {
+            display: inline-flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .print-rotate-group {
+            display: inline-flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-box, .date-box, .add-student-input {
+            padding: 10px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: white;
+        }
+
+        .date-box {
+            cursor: pointer;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        /* Özel Sürüklenebilir Tüm Öğrenci Listesi Menüsü */
+        .master-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .master-dropdown-btn {
+            padding: 10px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background-color: white;
+            color: #1f2937;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            min-width: 260px;
+            transition: border-color 0.2s;
+        }
+
+        .master-dropdown-btn:hover, .master-dropdown.open .master-dropdown-btn {
+            border-color: #2563eb;
+        }
+
+        .master-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            width: 340px;
+            max-height: 360px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+            z-index: 999;
+            padding: 6px;
+        }
+
+        .master-dropdown.open .master-dropdown-menu {
+            display: block;
+        }
+
+        .master-dropdown-hint {
+            font-size: 0.78rem;
+            color: #6b7280;
+            padding: 6px 10px;
+            border-bottom: 1px solid #f3f4f6;
+            margin-bottom: 4px;
+            background: #f9fafb;
+            border-radius: 6px;
+        }
+
+        .master-student-item {
+            padding: 8px 10px;
+            font-size: 0.9rem;
+            color: #1f2937;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: background 0.15s, opacity 0.15s;
+            user-select: none;
+        }
+
+        .master-student-item.assigned-active {
+            color: #1e3c72;
+            font-weight: 700;
+        }
+
+        .master-student-item.absent-today {
+            color: #ff1e1e;
+            font-weight: 400;
+            opacity: 1;
+        }
+
+        .master-student-item.absent-today strong {
+            font-weight: 400;
+        }
+
+        .master-student-item:hover {
+            background-color: #eff6ff;
+            color: #1e40af;
+        }
+
+        .master-student-item.absent-today:hover {
+            background-color: #fef2f2;
+            color: #dc2626;
+            opacity: 1;
+        }
+
+        .master-student-item:active {
+            cursor: grabbing;
+        }
+
+        .master-item-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .master-absent-btn {
+            border: 1px solid #d1d5db;
+            background: #f3f4f6;
+            color: #dc2626;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 800;
+            width: 22px;
+            height: 22px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .master-absent-btn:hover {
+            background-color: #fee2e2;
+            border-color: #fca5a5;
+        }
+
+        .master-absent-btn.is-absent {
+            background-color: #dcfce7;
+            color: #15803d;
+            border-color: #86efac;
+        }
+
+        .master-absent-btn.is-absent:hover {
+            background-color: #bbf7d0;
+        }
+
+        .master-delete-btn {
+            background: transparent;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 2px 4px;
+            border-radius: 4px;
+            line-height: 1;
+            transition: color 0.15s, background-color 0.15s;
+        }
+
+        .master-delete-btn:hover {
+            color: #dc2626;
+            background-color: #fee2e2;
+        }
+
+        .add-student-input {
+            width: 185px;
+        }
+
+        .search-box:focus, .date-box:focus, .add-student-input:focus {
+            border-color: #2563eb;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-print {
+            background: #1e3c72;
+        }
+
+        .btn-rotate {
+            background: #0f766e;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-add {
+            background: #b91c1c;
+        }
+
+        /* Kart Izgarası */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow 0.2s;
+        }
+
+        .card.drag-over {
+            box-shadow: 0 0 0 3px #2563eb, 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            background: linear-gradient(90deg, #1e3c72, #b91c1c);
+            color: white;
+            padding: 14px 18px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .unit-title-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .unit-quota-select {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+            transition: background 0.15s;
+        }
+
+        .unit-quota-select:hover, .unit-quota-select:focus {
+            background: rgba(255, 255, 255, 0.32);
+        }
+
+        .unit-quota-select option {
+            background: #ffffff;
+            color: #111827;
+            font-weight: 600;
+        }
+
+        .btn-unit-refresh {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 6px;
+            padding: 2px 7px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            line-height: 1.2;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, transform 0.15s;
+        }
+
+        .btn-unit-refresh:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-unit-refresh:active {
+            transform: rotate(90deg) scale(0.95);
+        }
+
+        .card-header span.supervisor {
+            font-size: 0.8rem;
+            font-weight: 400;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .student-list {
+            list-style: none;
+            padding: 12px 18px;
+            min-height: 60px;
+            flex-grow: 1;
+        }
+
+        .student-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 10px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            transition: background 0.2s, opacity 0.2s;
+            cursor: grab;
+        }
+
+        .student-list li:active {
+            cursor: grabbing;
+        }
+
+        .student-list li.dragging {
+            opacity: 0.4;
+            background-color: #e5e7eb;
+        }
+
+        .student-list li.highlighted {
+            background-color: #fef08a;
+            outline: 2px solid #eab308;
+        }
+
+        .student-list li:last-child {
+            border-bottom: none;
+        }
+
+        .student-list li:hover {
+            background-color: #f9fafb;
+        }
+
+        .drag-handle {
+            color: #9ca3af;
+            margin-right: 8px;
+            font-weight: bold;
+            user-select: none;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .student-name {
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.15s;
+        }
+
+        .student-name:hover {
+            color: #1e3c72;
+            text-decoration: underline;
+        }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-delete {
+            background: transparent;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 2px 5px;
+            border-radius: 6px;
+            line-height: 1;
+            transition: color 0.15s, background-color 0.15s, transform 0.1s;
+        }
+
+        .btn-delete:hover {
+            color: #dc2626;
+            background-color: #fee2e2;
+            transform: scale(1.1);
+        }
+
+        /* Vardiya / Durum Seçici Rozetleri */
+        .badge {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 12px;
+            min-width: 52px;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            transition: transform 0.1s;
+        }
+
+        .badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .badge option {
+            background: white;
+            color: #111827;
+            font-weight: 600;
+        }
+
+        .badge-sy { background: #dbeafe; color: #1e40af; } /* S.Y. - Sabah / Yarım */
+        .badge-os { background: #fef3c7; color: #92400e; } /* Ö.S. - Öğleden Sonra */
+        .badge-t  { background: #fee2e2; color: #991b1b; } /* T - Tam Gün */
+
+        .legend {
+            background: rgba(255, 255, 255, 0.9);
+            margin-top: 20px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 0.85rem;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-count {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        /* Öğrenci Çalışma Geçmişi Görünümü */
+        .history-view {
+            display: none;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 16px;
+            padding: 25px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .history-view.active {
+            display: block;
+        }
+
+        .history-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .history-title h2 {
+            font-size: 1.45rem;
+            color: #1e3c72;
+        }
+
+        .history-title p {
+            color: #4b5563;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .history-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-clear-history {
+            background: #dc2626;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn-clear-all-students {
+            background: #7f1d1d;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn-clear-history:hover, .btn-clear-all-students:hover {
+            opacity: 0.9;
+        }
+
+        .btn-clear-history:active, .btn-clear-all-students:active {
+            transform: scale(0.98);
+        }
+
+        .btn-back {
+            background: linear-gradient(90deg, #1e3c72, #b91c1c);
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn-back:hover {
+            opacity: 0.92;
+        }
+
+        .btn-back:active {
+            transform: scale(0.98);
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .history-table th {
+            background: linear-gradient(90deg, #1e3c72, #b91c1c);
+            color: white;
+            text-align: left;
+            padding: 12px 15px;
+            font-size: 0.9rem;
+        }
+
+        .history-table th:first-child {
+            border-top-left-radius: 8px;
+        }
+
+        .history-table th:last-child {
+            border-top-right-radius: 8px;
+        }
+
+        .history-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.95rem;
+        }
+
+        .history-table tr:hover td {
+            background-color: #f9fafb;
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 35px 15px;
+            color: #6b7280;
+            font-size: 1rem;
+        }
+
+        /* Tam A4 Kağıdına Sığdırma ve Ortalama Yazdırma Ayarları */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            html, body {
+                width: 297mm;
+                height: 210mm;
+                min-height: 210mm !important;
+                max-height: 210mm !important;
+                margin: 0 !important;
+                padding: 5mm !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                overflow: hidden !important;
+                animation: none !important;
+                background: linear-gradient(135deg, #0f2027, #1e3c72, #8e0e00, #c31432) !important;
+            }
+            .login-overlay, .rotate-modal-overlay, .rotate-toast, .print-preview-overlay {
+                display: none !important;
+            }
+            .container {
+                max-width: 100% !important;
+                width: 100% !important;
+                height: 100% !important;
+                margin: 0 auto !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                zoom: 0.78;
+            }
+            header {
+                padding: 7px 16px !important;
+                margin-bottom: 7px !important;
+                box-shadow: none !important;
+                border-radius: 10px !important;
+                flex-wrap: nowrap !important;
+            }
+            .header-top-bar {
+                width: auto !important;
+            }
+            .title-group h1 {
+                font-size: 1.3rem !important;
+                line-height: 1.15 !important;
+            }
+            .title-group p {
+                display: block !important;
+                font-size: 0.78rem !important;
+                margin-top: 2px !important;
+                color: #374151 !important;
+            }
+            .live-datetime-display, .btn-logout, .search-box, .master-dropdown, .status-dropdown-row, .add-student-input, .btn-add, .btn-print, .btn-rotate, .print-rotate-group, .drag-handle, .btn-delete, .history-view, .unit-quota-select, .btn-unit-refresh {
+                display: none !important;
+            }
+            .controls {
+                width: auto !important;
+            }
+            .right-action-group {
+                margin-left: 0 !important;
+            }
+            .date-box {
+                border: none !important;
+                font-weight: 700 !important;
+                font-size: 1rem !important;
+                text-align: right;
+                padding: 0 !important;
+            }
+            .date-box::-webkit-calendar-picker-indicator {
+                display: none !important;
+            }
+            .grid {
+                display: grid !important;
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 8px !important;
+                flex-grow: 1 !important;
+                align-content: stretch !important;
+            }
+            .card {
+                box-shadow: none !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                border-radius: 8px !important;
+            }
+            .card-header {
+                padding: 5px 12px !important;
+                font-size: 0.82rem !important;
+            }
+            .student-list {
+                padding: 4px 12px !important;
+                min-height: 0 !important;
+            }
+            .student-list li {
+                padding: 2.5px 5px !important;
+                font-size: 0.8rem !important;
+            }
+            .badge {
+                padding: 1.5px 6px !important;
+                font-size: 0.7rem !important;
+                min-width: 40px !important;
+            }
+            .legend {
+                display: flex !important;
+                margin-top: 7px !important;
+                padding: 6px 14px !important;
+                font-size: 0.8rem !important;
+                border-radius: 8px !important;
+                flex-shrink: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Giriş Ekranı -->
+<div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+        <div class="login-lock-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <path d="M7 10V7C7 4.23858 9.23858 2 12 2C14.7614 2 17 4.23858 17 7V10" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="4" y="10" width="16" height="12" rx="3.5" fill="#ffffff"/>
+                <circle cx="12" cy="15.5" r="1.5" fill="#2563eb"/>
+            </svg>
+        </div>
+        <h2>SBF İŞKUR ÇALIŞMA PROGRAMI</h2>
+        <input type="password" id="systemPasswordInput" class="login-input" placeholder="Sistem Şifresi" onkeypress="if(event.key==='Enter') checkSystemPassword()">
+        <button type="button" class="login-btn" onclick="checkSystemPassword()">SİSTEMİ AÇ</button>
+        <div class="login-error" id="loginErrorMsg"></div>
+    </div>
+</div>
+
+<!-- Görev Yerlerini Değiştir Onay ve Yükleme Penceresi -->
+<div class="rotate-modal-overlay" id="rotateModalOverlay">
+    <div class="rotate-confirm-card" id="rotateConfirmCard">
+        <h3>Uyarı</h3>
+        <p>Görev yerlerini değiştirmek istiyor musunuz?</p>
+        <div class="rotate-confirm-actions">
+            <button type="button" class="btn-confirm-yes" onclick="confirmRotateStudentUnits()">Evet</button>
+            <button type="button" class="btn-confirm-no" onclick="cancelRotateStudentUnits()">Hayır</button>
+        </div>
+    </div>
+    <div class="rotate-spinner-box" id="rotateSpinnerBox">
+        <div class="rotate-spinner" id="rotateSpinnerCircle"></div>
+        <div class="rotate-spinner-text">Görev yerleri değiştiriliyor...</div>
+    </div>
+</div>
+
+<!-- Yazdırma & Net Görsel Önizleme / Büyütme / WhatsApp Kopyalama Penceresi -->
+<div class="print-preview-overlay" id="printPreviewOverlay">
+    <div class="print-preview-toolbar">
+        <div class="print-preview-hint">Görsele tıklayarak tam boyuta büyütün/küçültün — Sağ tıklayıp "Resmi kopyala" veya "Resmi Kopyala (WhatsApp)" ile doğrudan WhatsApp'a yapıştırın</div>
+        <div class="print-preview-actions">
+            <button type="button" class="btn-zoom-toggle" id="btnZoomToggle" onclick="togglePrintPreviewZoom()">Görseli Büyüt</button>
+            <button type="button" class="btn-copy-whatsapp" onclick="copyPrintPreviewImage()">Resmi Kopyala (WhatsApp)</button>
+            <button type="button" class="btn-native-print" onclick="triggerBrowserPrint()">Yazdır / PDF</button>
+            <button type="button" class="btn-close-preview" onclick="closePrintPreviewModal()">Kapat</button>
+        </div>
+    </div>
+    <div class="print-preview-stage" id="printPreviewStage">
+        <img id="printPreviewImg" class="print-preview-img" alt="SBF İŞKUR Çalışma Programı Net Görsel" onclick="togglePrintPreviewZoom()" title="Büyütmek / Küçültmek için tıklayın — Kopyalamak için sağ tıklayın">
+    </div>
+</div>
+
+<!-- Kısa Bilgilendirme Mesajı -->
+<div class="rotate-toast" id="rotateToast">Görev yerleri başarıyla değiştirildi.</div>
+
+<div class="container">
+    <header>
+        <div class="header-top-bar">
+            <div class="title-group">
+                <h1>SBF İŞKUR ÇALIŞMA PROGRAMI</h1>
+                <p>© 2026 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.</p>
+            </div>
+            <div class="live-datetime-display" id="liveDateTimeDisplay"></div>
+            <button type="button" class="btn-logout" onclick="logoutSystem()" title="Sistemden Çıkış Yap">Çıkış</button>
+        </div>
+        <div class="controls">
+            <div class="master-dropdown" id="masterDropdown">
+                <button type="button" class="master-dropdown-btn" id="masterDropdownBtn" onclick="toggleMasterDropdown('masterDropdown')">
+                    <span id="masterDropdownLabel">Tüm Öğrenci Listesi (45 Öğrenci)</span>
+                    <span>▼</span>
+                </button>
+                <div class="master-dropdown-menu" id="masterDropdownMenu">
+                    <div class="master-dropdown-hint">Tıklayıp geçmişini görün veya tutup birime sürükleyin</div>
+                    <div id="masterStudentListContainer"></div>
+                </div>
+            </div>
+            <input type="text" id="newStudentInput" class="add-student-input" placeholder="Yeni öğrenci adı..." onkeypress="if(event.key==='Enter') addManualStudent()">
+            <button class="btn btn-add" onclick="addManualStudent()">+ Ekle</button>
+            <input type="text" id="searchInput" class="search-box" placeholder="Öğrenci veya birim ara..." onkeyup="filterList()">
+            <div class="right-action-group">
+                <input type="date" id="dateInput" class="date-box" value="2026-12-15" min="2026-01-01" max="2030-12-31" aria-label="Tarih" onchange="onDatePickerChange()">
+                <div class="print-rotate-group">
+                    <button class="btn btn-print" onclick="openPrintPreviewModal()">Yazdır / PDF</button>
+                    <button type="button" class="btn btn-rotate" onclick="openRotateConfirmModal()" title="Öğrencileri her birimde seçili kişi sayısına göre farklı birimlere dağıt">
+                        <span>Görev Yerlerini Değiştir</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="status-dropdown-row">
+            <div class="master-dropdown" id="assignedDropdown">
+                <button type="button" class="master-dropdown-btn" onclick="toggleMasterDropdown('assignedDropdown')">
+                    <span id="assignedDropdownLabel">Görevli Öğrenci (45)</span>
+                    <span>▼</span>
+                </button>
+                <div class="master-dropdown-menu">
+                    <div class="master-dropdown-hint">Ana sayfadaki birimlerde görevli öğrenciler (tıklayıp geçmişini görün)</div>
+                    <div id="assignedStudentListContainer"></div>
+                </div>
+            </div>
+            <div class="master-dropdown" id="unassignedDropdown">
+                <button type="button" class="master-dropdown-btn" onclick="toggleMasterDropdown('unassignedDropdown')">
+                    <span id="unassignedDropdownLabel">Görevli Olmayan Öğrenci (0)</span>
+                    <span>▼</span>
+                </button>
+                <div class="master-dropdown-menu">
+                    <div class="master-dropdown-hint">Tıklayıp geçmişini görün veya tutup birime sürükleyin</div>
+                    <div id="unassignedStudentListContainer"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Öğrenci Çalışma Geçmişi Görünümü -->
+    <div class="history-view" id="historyView">
+        <div class="history-header">
+            <div class="history-title">
+                <h2 id="historyStudentTitle">ÖĞRENCİ ÇALIŞMA GEÇMİŞİ</h2>
+                <p id="historyStudentSubtitle">Kayıtlı çalışma tarihleri, birimler ve vardiya bilgileri</p>
+            </div>
+            <div class="history-actions">
+                <button type="button" class="btn-clear-history" onclick="clearCurrentStudentHistory()" title="Bu öğrencinin tüm çalışma kayıtlarını sil">🗑️ Tümünü Temizle</button>
+                <button type="button" class="btn-clear-all-students" onclick="clearAllStudentsHistory()" title="Tüm öğrencilerin çalışma geçmişi kayıtlarını temizle">🗑️ Tüm Öğrencileri Temizle</button>
+                <button type="button" class="btn-back" onclick="closeStudentHistory()">← Ana Sayfaya Dön</button>
+            </div>
+        </div>
+        <div id="historyTableContainer"></div>
+    </div>
+
+    <div class="grid" id="programGrid">
+        <!-- 1. DERS PROGRAM BİRİMİ -->
+        <div class="card">
+            <div class="card-header">
+                <div class="unit-title-group">
+                    <span class="unit-title">DERS PROGRAM BİRİMİ</span>
+                    <select class="unit-quota-select" data-default-quota="5" title="Bu birimde çalışacak kişi sayısı" onchange="saveUnitQuotas()"></select>
+                    <button type="button" class="btn-unit-refresh" title="Seçili sayıya göre listeyi güncelle" onclick="applyUnitQuotaChange(this)">↻</button>
+                </div>
+                <span class="supervisor">Ahmet Akif Selen</span>
+            </div>
+            <ul class="student-list">
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Hatice Kübra ŞAHİN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Gizem TURAN</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Sultan ATEŞKAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Melek TÜFEKÇİ</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">5. Ceren KALKAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+            </ul>
+        </div>
+
+        <!-- 2. OFİSLER - 1 (125 NOLU ODA) -->
+        <div class="card">
+            <div class="card-header">
+                <div class="unit-title-group">
+                    <span class="unit-title">OFİSLER - 1 (125 NOLU ODA)</span>
+                    <select class="unit-quota-select" data-default-quota="5" title="Bu birimde çalışacak kişi sayısı" onchange="saveUnitQuotas()"></select>
+                    <button type="button" class="btn-unit-refresh" title="Seçili sayıya göre listeyi güncelle" onclick="applyUnitQuotaChange(this)">↻</button>
+                </div>
+                <span class="supervisor">Ahmet Akif Selen</span>
+            </div>
+            <ul class="student-list">
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Rümeysa MERAL</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Esin GÖZTAŞ</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Havva ÇELİK</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Nisa DEMİRCAN</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">5. Defne Nur KÖKEN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+            </ul>
+        </div>
+
+        <!-- 3. OFİSLER - 2 (126 NOLU ODA) -->
+        <div class="card">
+            <div class="card-header">
+                <div class="unit-title-group">
+                    <span class="unit-title">OFİSLER - 2 (126 NOLU ODA)</span>
+                    <select class="unit-quota-select" data-default-quota="5" title="Bu birimde çalışacak kişi sayısı" onchange="saveUnitQuotas()"></select>
+                    <button type="button" class="btn-unit-refresh" title="Seçili sayıya göre listeyi güncelle" onclick="applyUnitQuotaChange(this)">↻</button>
+                </div>
+                <span class="supervisor">Ahmet Akif Selen</span>
+            </div>
+            <ul class="student-list">
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Azat CÖMERT</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Ahmet Asaf KAYA</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Mehmet Reşit KARA</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Ercan ÖZKAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">5. Hüseyin Mert ZORLI</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+            </ul>
+        </div>
+
+        <!-- 4. OFİSLER - 3 (127 NOLU ODA) -->
+        <div class="card">
+            <div class="card-header">
+                <div class="unit-title-group">
+                    <span class="unit-title">OFİSLER - 3 (127 NOLU ODA)</span>
+                    <select class="unit-quota-select" data-default-quota="5" title="Bu birimde çalışacak kişi sayısı" onchange="saveUnitQuotas()"></select>
+                    <button type="button" class="btn-unit-refresh" title="Seçili sayıya göre listeyi güncelle" onclick="applyUnitQuotaChange(this)">↻</button>
+                </div>
+                <span class="supervisor">Ahmet Akif Selen</span>
+            </div>
+            <ul class="student-list">
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Zehra AKAN</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Sultan GÜN</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Gülser Elif KIVRAK</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Hatice BİRCAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">5. Sevim ŞAHİN</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+            </ul>
+        </div>
+
+        <!-- 5. BİLGİSAYAR LABORATUVARI -->
+        <div class="card">
+            <div class="card-header">
+                <div class="unit-title-group">
+                    <span class="unit-title">BİLGİSAYAR LABORATUVARI</span>
+                    <select class="unit-quota-select" data-default-quota="12" title="Bu birimde çalışacak kişi sayısı" onchange="saveUnitQuotas()"></select>
+                    <button type="button" class="btn-unit-refresh" title="Seçili sayıya göre listeyi güncelle" onclick="applyUnitQuotaChange(this)">↻</button>
+                </div>
+                <span class="supervisor">Ahmet Kerimoğlu</span>
+            </div>
+            <ul class="student-list">
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. İlyas TEMEL</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Mehmet Ali DOĞAN</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Elif ERCAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Mehmet ÇAĞLAR</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">5. Rojbin KAYA</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">6. Saadet AKŞİT</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">7. Elif İkra KURT</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">8. Yusuf Mirza YILMAZ</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">9. Melek Nisa NANE</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">10. Hatice ŞAHİN</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">11. Damla İÇÇELİK</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">12. Özer Nuri ÖZERLİ</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+            </ul>
+        </div>
+
+        <!-- 6. SİSTEM ODASI -->
+        <div class="card">
+            <div class="card-header">
+                <div class="unit-title-group">
+                    <span class="unit-title">SİSTEM ODASI</span>
+                    <select class="unit-quota-select" data-default-quota="4" title="Bu birimde çalışacak kişi sayısı" onchange="saveUnitQuotas()"></select>
+                    <button type="button" class="btn-unit-refresh" title="Seçili sayıya göre listeyi güncelle" onclick="applyUnitQuotaChange(this)">↻</button>
+                </div>
+                <span class="supervisor">Ahmet Kerimoğlu</span>
+            </div>
+            <ul class="student-list">
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Ezgi DEMİR</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Kübra ASLAN</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Saniye ÇETİN</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">4. Meryem YİĞİT</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+            </ul>
+        </div>
+
+        <!-- 7. FOTOKOPİ -->
+        <div class="card">
+            <div class="card-header">
+                <div class="unit-title-group">
+                    <span class="unit-title">FOTOKOPİ</span>
+                    <select class="unit-quota-select" data-default-quota="3" title="Bu birimde çalışacak kişi sayısı" onchange="saveUnitQuotas()"></select>
+                    <button type="button" class="btn-unit-refresh" title="Seçili sayıya göre listeyi güncelle" onclick="applyUnitQuotaChange(this)">↻</button>
+                </div>
+                <span class="supervisor">Ertuğrul Yeşil</span>
+            </div>
+            <ul class="student-list">
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. İnanç BAYKUŞ</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Raziye BAŞER</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Esma Nur ÖZYURT</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+            </ul>
+        </div>
+
+        <!-- 8. BESLENME LABORATUVARI -->
+        <div class="card">
+            <div class="card-header">
+                <div class="unit-title-group">
+                    <span class="unit-title">BESLENME LABORATUVARI</span>
+                    <select class="unit-quota-select" data-default-quota="3" title="Bu birimde çalışacak kişi sayısı" onchange="saveUnitQuotas()"></select>
+                    <button type="button" class="btn-unit-refresh" title="Seçili sayıya göre listeyi güncelle" onclick="applyUnitQuotaChange(this)">↻</button>
+                </div>
+            </div>
+            <ul class="student-list">
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Hatice Gizem TÜFEKCİOĞLU</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Havva Nur KAYIKLIK</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Şerife Ezgi TOPAKCİ</span></div><div class="item-actions"><select class="badge badge-os" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S." selected>Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+            </ul>
+        </div>
+
+        <!-- 9. MEZUNLAR BİRLİĞİ -->
+        <div class="card">
+            <div class="card-header">
+                <div class="unit-title-group">
+                    <span class="unit-title">MEZUNLAR BİRLİĞİ</span>
+                    <select class="unit-quota-select" data-default-quota="3" title="Bu birimde çalışacak kişi sayısı" onchange="saveUnitQuotas()"></select>
+                    <button type="button" class="btn-unit-refresh" title="Seçili sayıya göre listeyi güncelle" onclick="applyUnitQuotaChange(this)">↻</button>
+                </div>
+            </div>
+            <ul class="student-list">
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. Sidal KILINÇ</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">2. Damla GÜLPINAR</span></div><div class="item-actions"><select class="badge badge-t" onchange="updateBadgeStyle(this)"><option value="S.Y.">S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T" selected>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+                <li draggable="true"><div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">3. Zeynep Sena KAYA</span></div><div class="item-actions"><select class="badge badge-sy" onchange="updateBadgeStyle(this)"><option value="S.Y." selected>S.Y.</option><option value="Ö.S.">Ö.S.</option><option value="T">T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="legend" id="legendBox">
+        <div class="legend-item"><span class="badge badge-sy" style="cursor:default;">S.Y.</span> Sabah / Yarım Gün <span class="legend-count" id="shiftCountSY">(0 Kişi)</span></div>
+        <div class="legend-item"><span class="badge badge-os" style="cursor:default;">Ö.S.</span> Öğleden Sonra <span class="legend-count" id="shiftCountOS">(0 Kişi)</span></div>
+        <div class="legend-item"><span class="badge badge-t" style="cursor:default;">T</span> Tam Gün <span class="legend-count" id="shiftCountT">(0 Kişi)</span></div>
+    </div>
+</div>
+
+<script>
+    // Giriş ekranı şifre kontrolü
+    function checkSystemPassword() {
+        const input = document.getElementById('systemPasswordInput');
+        const errorMsg = document.getElementById('loginErrorMsg');
+        if (input.value === '12345') {
+            document.getElementById('loginOverlay').classList.add('hidden');
+            errorMsg.textContent = '';
+        } else {
+            errorMsg.textContent = 'Hatalı şifre! Lütfen tekrar deneyin.';
+            input.value = '';
+            input.focus();
+        }
+    }
+
+    // Sistemden çıkış yap
+    function logoutSystem() {
+        recordCurrentDateAssignments();
+        closeAllDropdowns();
+        const input = document.getElementById('systemPasswordInput');
+        const errorMsg = document.getElementById('loginErrorMsg');
+        input.value = '';
+        errorMsg.textContent = '';
+        document.getElementById('loginOverlay').classList.remove('hidden');
+        input.focus();
+    }
+
+    let isRotatingInProgress = false;
+    let rotateToastTimer = null;
+
+    function showRotateToastMessage(customText = 'Görev yerleri başarıyla değiştirildi.') {
+        const toast = document.getElementById('rotateToast');
+        if (!toast) return;
+        toast.textContent = customText;
+        if (rotateToastTimer) clearTimeout(rotateToastTimer);
+        toast.classList.add('show');
+        rotateToastTimer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2500);
+    }
+
+    // Yüksek çözünürlüklü net yazdırma görseli oluştur (WhatsApp'ta net okunması ve sağ tık kopyalama için)
+    let latestPrintPreviewCanvas = null;
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+    }
+
+    function buildHighResProgramCanvas() {
+        const cards = Array.from(document.querySelectorAll('#programGrid .card'));
+        const unitsData = cards.map(card => {
+            const title = card.querySelector('.unit-title').innerText.trim();
+            const supEl = card.querySelector('.supervisor');
+            const supervisor = supEl ? supEl.innerText.trim() : '';
+            const students = Array.from(card.querySelectorAll('.student-list li')).map(li => ({
+                name: li.querySelector('.student-name').innerText.trim(),
+                shift: li.querySelector('select.badge').value
+            }));
+            return { title, supervisor, students };
+        });
+
+        // 3x3 düzeninde her satırdaki maksimum öğrenci sayısına göre dinamik yükseklik hesapla
+        const cols = 3;
+        const rowMaxCounts = [];
+        for (let r = 0; r < Math.ceil(unitsData.length / cols); r++) {
+            let maxS = 3;
+            for (let c = 0; c < cols; c++) {
+                const idx = r * cols + c;
+                if (unitsData[idx]) {
+                    maxS = Math.max(maxS, unitsData[idx].students.length);
+                }
+            }
+            rowMaxCounts.push(maxS);
+        }
+
+        const W = 2400;
+        const pad = 44;
+        const headerH = 128;
+        const gapX = 28;
+        const gapY = 26;
+        const cardHeaderH = 62;
+        const rowItemH = 44;
+        const cardBodyPadY = 18;
+        const legendH = 74;
+
+        const rowHeights = rowMaxCounts.map(cnt => cardHeaderH + cardBodyPadY * 2 + cnt * rowItemH);
+        const totalCardsH = rowHeights.reduce((a, b) => a + b, 0) + gapY * (rowHeights.length - 1);
+        const H = pad + headerH + 26 + totalCardsH + 26 + legendH + pad;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Arka plan mavi-kırmızı gradyan
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#0f2027');
+        bgGrad.addColorStop(0.45, '#1e3c72');
+        bgGrad.addColorStop(0.75, '#8e0e00');
+        bgGrad.addColorStop(1, '#c31432');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Üst beyaz başlık kutusu
+        const boxW = W - pad * 2;
+        drawRoundedRectPath(ctx, pad, pad, boxW, headerH, 20);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+        ctx.fill();
+
+        ctx.fillStyle = '#111827';
+        ctx.font = '800 40px "Segoe UI", Tahoma, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SBF İŞKUR ÇALIŞMA PROGRAMI', pad + 34, pad + 48);
+
+        ctx.fillStyle = '#4b5563';
+        ctx.font = '500 22px "Segoe UI", Tahoma, sans-serif';
+        ctx.fillText('© 2026 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.', pad + 34, pad + 94);
+
+        const dateStr = getCurrentDateText();
+        ctx.fillStyle = '#1f2937';
+        ctx.font = '800 32px "Segoe UI", Tahoma, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(dateStr, pad + boxW - 34, pad + headerH / 2);
+
+        // Kartlar (3x3)
+        const cardW = (boxW - gapX * (cols - 1)) / cols;
+        let curY = pad + headerH + 26;
+
+        for (let r = 0; r < rowHeights.length; r++) {
+            const cardH = rowHeights[r];
+            for (let c = 0; c < cols; c++) {
+                const idx = r * cols + c;
+                const unit = unitsData[idx];
+                if (!unit) continue;
+
+                const cardX = pad + c * (cardW + gapX);
+
+                // Kart gövdesi
+                ctx.save();
+                drawRoundedRectPath(ctx, cardX, curY, cardW, cardH, 18);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
+                ctx.fill();
+                ctx.clip();
+
+                // Kart başlığı gradyan
+                const hdrGrad = ctx.createLinearGradient(cardX, curY, cardX + cardW, curY);
+                hdrGrad.addColorStop(0, '#1e3c72');
+                hdrGrad.addColorStop(1, '#b91c1c');
+                ctx.fillStyle = hdrGrad;
+                ctx.fillRect(cardX, curY, cardW, cardHeaderH);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 23px "Segoe UI", Tahoma, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(unit.title, cardX + 22, curY + cardHeaderH / 2);
+
+                if (unit.supervisor) {
+                    ctx.font = '500 18px "Segoe UI", Tahoma, sans-serif';
+                    const supTextW = ctx.measureText(unit.supervisor).width;
+                    const pillW = supTextW + 24;
+                    const pillH = 32;
+                    const pillX = cardX + cardW - pillW - 18;
+                    const pillY = curY + (cardHeaderH - pillH) / 2;
+                    drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 8);
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+                    ctx.fill();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(unit.supervisor, pillX + pillW / 2, curY + cardHeaderH / 2);
+                }
+
+                // Öğrenci listesi
+                unit.students.forEach((stu, sIdx) => {
+                    const rowY = curY + cardHeaderH + cardBodyPadY + sIdx * rowItemH;
+                    if (sIdx < unit.students.length - 1) {
+                        ctx.strokeStyle = '#f1f5f9';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(cardX + 22, rowY + rowItemH);
+                        ctx.lineTo(cardX + cardW - 22, rowY + rowItemH);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = '#1f2937';
+                    ctx.font = '600 22px "Segoe UI", Tahoma, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(stu.name, cardX + 24, rowY + rowItemH / 2);
+
+                    // Vardiya rozeti
+                    let badgeBg = '#dbeafe';
+                    let badgeFg = '#1e40af';
+                    if (stu.shift === 'Ö.S.') {
+                        badgeBg = '#fef3c7';
+                        badgeFg = '#92400e';
+                    } else if (stu.shift === 'T') {
+                        badgeBg = '#fee2e2';
+                        badgeFg = '#991b1b';
+                    }
+                    const bW = 72;
+                    const bH = 30;
+                    const bX = cardX + cardW - bW - 22;
+                    const bY = rowY + (rowItemH - bH) / 2;
+                    drawRoundedRectPath(ctx, bX, bY, bW, bH, 15);
+                    ctx.fillStyle = badgeBg;
+                    ctx.fill();
+
+                    ctx.fillStyle = badgeFg;
+                    ctx.font = '800 18px "Segoe UI", Tahoma, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(stu.shift, bX + bW / 2, bY + bH / 2 + 1);
+                });
+
+                ctx.restore();
+            }
+            curY += cardH + gapY;
+        }
+
+        // Alt vardiya özet şeridi
+        let countSY = 0, countOS = 0, countT = 0;
+        unitsData.forEach(u => u.students.forEach(s => {
+            if (s.shift === 'S.Y.') countSY++;
+            else if (s.shift === 'Ö.S.') countOS++;
+            else if (s.shift === 'T') countT++;
+        }));
+
+        drawRoundedRectPath(ctx, pad, curY, boxW, legendH, 16);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.fill();
+
+        const legendItems = [
+            { code: 'S.Y.', bg: '#dbeafe', fg: '#1e40af', label: `Sabah / Yarım Gün (${countSY} Kişi)` },
+            { code: 'Ö.S.', bg: '#fef3c7', fg: '#92400e', label: `Öğleden Sonra (${countOS} Kişi)` },
+            { code: 'T', bg: '#fee2e2', fg: '#991b1b', label: `Tam Gün (${countT} Kişi)` }
+        ];
+
+        ctx.font = '700 22px "Segoe UI", Tahoma, sans-serif';
+        const itemWidths = legendItems.map(it => 72 + 14 + ctx.measureText(it.label).width);
+        const itemGap = 70;
+        const totalLegendW = itemWidths.reduce((a, b) => a + b, 0) + itemGap * (legendItems.length - 1);
+        let lx = pad + (boxW - totalLegendW) / 2;
+        const ly = curY + legendH / 2;
+
+        legendItems.forEach((it, idx) => {
+            drawRoundedRectPath(ctx, lx, ly - 17, 72, 34, 17);
+            ctx.fillStyle = it.bg;
+            ctx.fill();
+
+            ctx.fillStyle = it.fg;
+            ctx.font = '800 19px "Segoe UI", Tahoma, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(it.code, lx + 36, ly + 1);
+
+            ctx.fillStyle = '#111827';
+            ctx.font = '700 22px "Segoe UI", Tahoma, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(it.label, lx + 86, ly + 1);
+
+            lx += itemWidths[idx] + itemGap;
+        });
+
+        return canvas;
+    }
+
+    function openPrintPreviewModal() {
+        const overlay = document.getElementById('printPreviewOverlay');
+        const stage = document.getElementById('printPreviewStage');
+        const imgEl = document.getElementById('printPreviewImg');
+        const zoomBtn = document.getElementById('btnZoomToggle');
+
+        latestPrintPreviewCanvas = buildHighResProgramCanvas();
+        imgEl.src = latestPrintPreviewCanvas.toDataURL('image/png');
+        stage.classList.remove('zoomed');
+        if (zoomBtn) zoomBtn.textContent = 'Görseli Büyüt';
+        overlay.classList.add('active');
+    }
+
+    function closePrintPreviewModal() {
+        document.getElementById('printPreviewOverlay').classList.remove('active');
+    }
+
+    function togglePrintPreviewZoom() {
+        const stage = document.getElementById('printPreviewStage');
+        const zoomBtn = document.getElementById('btnZoomToggle');
+        const isZoomed = stage.classList.toggle('zoomed');
+        if (zoomBtn) {
+            zoomBtn.textContent = isZoomed ? 'Görseli Küçült' : 'Görseli Büyüt';
+        }
+    }
+
+    function copyPrintPreviewImage() {
+        if (!latestPrintPreviewCanvas) return;
+        latestPrintPreviewCanvas.toBlob(async (blob) => {
+            if (!blob) return;
+            try {
+                await navigator.clipboard.write([
+                    new ClipboardItem({ 'image/png': blob })
+                ]);
+                showRotateToastMessage('Resim panoya kopyalandı! WhatsApp grubuna yapıştırabilirsiniz.');
+            } catch (err) {
+                showRotateToastMessage('Görsele sağ tıklayıp "Resmi kopyala" seçeneğini kullanabilirsiniz.');
+            }
+        }, 'image/png');
+    }
+
+    function triggerBrowserPrint() {
+        closePrintPreviewModal();
+        setTimeout(() => {
+            window.print();
+        }, 120);
+    }
+
+    // Görev Yerlerini Değiştir onay kutusunu aç
+    function openRotateConfirmModal() {
+        if (isRotatingInProgress) return;
+        const overlay = document.getElementById('rotateModalOverlay');
+        const confirmCard = document.getElementById('rotateConfirmCard');
+        const spinnerBox = document.getElementById('rotateSpinnerBox');
+        confirmCard.style.display = 'block';
+        spinnerBox.classList.remove('active');
+        overlay.classList.add('active');
+    }
+
+    // Hayır tıklandığında pencereyi kapat
+    function cancelRotateStudentUnits() {
+        if (isRotatingInProgress) return;
+        document.getElementById('rotateModalOverlay').classList.remove('active');
+    }
+
+    // Evet tıklandığında yuvarlağı 3 kez döndürüp yerleri değiştir ve kısa bilgilendirme mesajı göster
+    function confirmRotateStudentUnits() {
+        if (isRotatingInProgress) return;
+        isRotatingInProgress = true;
+        const overlay = document.getElementById('rotateModalOverlay');
+        const confirmCard = document.getElementById('rotateConfirmCard');
+        const spinnerBox = document.getElementById('rotateSpinnerBox');
+        const spinnerCircle = document.getElementById('rotateSpinnerCircle');
+
+        confirmCard.style.display = 'none';
+        spinnerBox.classList.add('active');
+
+        spinnerCircle.classList.remove('spinning');
+        void spinnerCircle.offsetWidth;
+        spinnerCircle.classList.add('spinning');
+
+        const onSpinFinish = () => {
+            spinnerCircle.removeEventListener('animationend', onSpinFinish);
+            spinnerCircle.classList.remove('spinning');
+            rotateStudentUnits();
+            spinnerBox.classList.remove('active');
+            overlay.classList.remove('active');
+            isRotatingInProgress = false;
+            showRotateToastMessage();
+        };
+
+        spinnerCircle.addEventListener('animationend', onSpinFinish, { once: true });
+    }
+
+    let draggedItem = null;
+    let draggedFromMasterName = null;
+    let currentHistoryStudentName = null;
+    const STORAGE_KEY = 'sbf_iskur_work_history_v1';
+    const DAILY_SNAPSHOT_KEY = 'sbf_iskur_daily_snapshots_v1';
+    const UNIT_QUOTA_KEY = 'sbf_iskur_unit_quotas_v1';
+    const MASTER_LIST_KEY = 'sbf_iskur_master_students_v1';
+    const MASTER_SHIFTS_KEY = 'sbf_iskur_master_shifts_v1';
+    const ABSENT_STUDENTS_KEY = 'sbf_iskur_absent_students_v1';
+    const ABSENT_RESTORE_KEY = 'sbf_iskur_absent_restore_v1';
+
+    // 45 Kişilik Varsayılan Ana Öğrenci Listesi (Ad SOYADI formatında)
+    const defaultMasterStudentList = [
+        "Ahmet Asaf KAYA",
+        "Azat CÖMERT",
+        "Ceren KALKAN",
+        "Damla GÜLPINAR",
+        "Damla İÇÇELİK",
+        "Defne Nur KÖKEN",
+        "Elif ERCAN",
+        "Elif İkra KURT",
+        "Ercan ÖZKAN",
+        "Esin GÖZTAŞ",
+        "Esma Nur ÖZYURT",
+        "Ezgi DEMİR",
+        "Gizem TURAN",
+        "Gülser Elif KIVRAK",
+        "Hatice BİRCAN",
+        "Hatice Gizem TÜFEKCİOĞLU",
+        "Hatice Kübra ŞAHİN",
+        "Hatice ŞAHİN",
+        "Havva ÇELİK",
+        "Havva Nur KAYIKLIK",
+        "Hüseyin Mert ZORLI",
+        "İlyas TEMEL",
+        "İnanç BAYKUŞ",
+        "Kübra ASLAN",
+        "Mehmet Ali DOĞAN",
+        "Mehmet ÇAĞLAR",
+        "Mehmet Reşit KARA",
+        "Melek Nisa NANE",
+        "Melek TÜFEKÇİ",
+        "Meryem YİĞİT",
+        "Nisa DEMİRCAN",
+        "Özer Nuri ÖZERLİ",
+        "Raziye BAŞER",
+        "Rojbin KAYA",
+        "Rümeysa MERAL",
+        "Saadet AKŞİT",
+        "Saniye ÇETİN",
+        "Sevim ŞAHİN",
+        "Sidal KILINÇ",
+        "Sultan ATEŞKAN",
+        "Sultan GÜN",
+        "Şerife Ezgi TOPAKCİ",
+        "Yusuf Mirza YILMAZ",
+        "Zehra AKAN",
+        "Zeynep Sena KAYA"
+    ];
+
+    function loadMasterStudentList() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(MASTER_LIST_KEY));
+            if (Array.isArray(saved)) return saved;
+        } catch (e) {}
+        return [...defaultMasterStudentList];
+    }
+
+    function saveMasterStudentList() {
+        try {
+            localStorage.setItem(MASTER_LIST_KEY, JSON.stringify(masterStudentList));
+        } catch (e) {}
+    }
+
+    const masterStudentList = loadMasterStudentList();
+
+    function loadMasterShiftsMap() {
+        try {
+            return JSON.parse(localStorage.getItem(MASTER_SHIFTS_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveMasterShiftsMap(mapObj) {
+        try {
+            localStorage.setItem(MASTER_SHIFTS_KEY, JSON.stringify(mapObj));
+        } catch (e) {}
+    }
+
+    function getStudentPreferredShift(studentName) {
+        const key = normalizeTr(studentName);
+        let foundShift = null;
+        document.querySelectorAll('#programGrid .student-list li').forEach(li => {
+            const nameEl = li.querySelector('.student-name');
+            if (nameEl && normalizeTr(nameEl.innerText) === key) {
+                const sel = li.querySelector('select.badge');
+                if (sel) foundShift = sel.value;
+            }
+        });
+        if (foundShift) return foundShift;
+        const mapObj = loadMasterShiftsMap();
+        return mapObj[key] || 'S.Y.';
+    }
+
+    function changeMasterStudentShift(index, selectEl, event) {
+        if (event) event.stopPropagation();
+        const studentName = masterStudentList[index];
+        if (!studentName) return;
+
+        const newShift = selectEl.value;
+        const key = normalizeTr(studentName);
+
+        selectEl.classList.remove('badge-sy', 'badge-os', 'badge-t');
+        if (newShift === 'S.Y.') selectEl.classList.add('badge-sy');
+        else if (newShift === 'Ö.S.') selectEl.classList.add('badge-os');
+        else if (newShift === 'T') selectEl.classList.add('badge-t');
+
+        const mapObj = loadMasterShiftsMap();
+        mapObj[key] = newShift;
+        saveMasterShiftsMap(mapObj);
+
+        let updatedOnHome = false;
+        document.querySelectorAll('#programGrid .student-list li').forEach(li => {
+            const nameEl = li.querySelector('.student-name');
+            if (nameEl && normalizeTr(nameEl.innerText) === key) {
+                const homeSel = li.querySelector('select.badge');
+                if (homeSel) {
+                    homeSel.value = newShift;
+                    homeSel.classList.remove('badge-sy', 'badge-os', 'badge-t');
+                    if (newShift === 'S.Y.') homeSel.classList.add('badge-sy');
+                    else if (newShift === 'Ö.S.') homeSel.classList.add('badge-os');
+                    else if (newShift === 'T') homeSel.classList.add('badge-t');
+                    updatedOnHome = true;
+                }
+            }
+        });
+
+        if (updatedOnHome) {
+            recordCurrentDateAssignments();
+        }
+    }
+
+    // Tarih bazlı pasif (o gün gelmeyen) öğrenci kayıtlarını oku/kaydet
+    function loadAbsentStudentsMap() {
+        try {
+            return JSON.parse(localStorage.getItem(ABSENT_STUDENTS_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveAbsentStudentsMap(mapObj) {
+        try {
+            localStorage.setItem(ABSENT_STUDENTS_KEY, JSON.stringify(mapObj));
+        } catch (e) {}
+    }
+
+    function loadAbsentRestoreMap() {
+        try {
+            return JSON.parse(localStorage.getItem(ABSENT_RESTORE_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveAbsentRestoreMap(mapObj) {
+        try {
+            localStorage.setItem(ABSENT_RESTORE_KEY, JSON.stringify(mapObj));
+        } catch (e) {}
+    }
+
+    // Aktif tarih için pasif öğrencilerin normalize edilmiş anahtar kümesini döndür
+    function getAbsentSetForCurrentDate() {
+        const currentDate = getCurrentDateText();
+        const mapObj = loadAbsentStudentsMap();
+        const arr = Array.isArray(mapObj[currentDate]) ? mapObj[currentDate] : [];
+        return new Set(arr);
+    }
+
+    // Ekrandaki kartlardan o gün pasif olan öğrencileri temizle
+    function purgeAbsentStudentsFromCards() {
+        const absentKeys = getAbsentSetForCurrentDate();
+        if (absentKeys.size === 0) return false;
+        let removedAny = false;
+        document.querySelectorAll('#programGrid .student-list li').forEach(li => {
+            const nameEl = li.querySelector('.student-name');
+            if (nameEl && absentKeys.has(normalizeTr(nameEl.innerText))) {
+                li.remove();
+                removedAny = true;
+            }
+        });
+        if (removedAny) {
+            renumberStudents();
+        }
+        return removedAny;
+    }
+
+    // Tekil birimin yanındaki yinele (↻) butonuna basıldığında seçili sayıya göre listeyi güncelle
+    function applyUnitQuotaChange(btnEl) {
+        const card = btnEl.closest('.card');
+        if (!card) return;
+        const unitTitle = card.querySelector('.unit-title').innerText.trim();
+        const sel = card.querySelector('.unit-quota-select');
+        const listEl = card.querySelector('.student-list');
+        if (!sel || !listEl) return;
+
+        const targetCount = parseInt(sel.value, 10) || 0;
+        const currentItems = Array.from(listEl.querySelectorAll('li'));
+
+        if (currentItems.length > targetCount) {
+            for (let i = currentItems.length - 1; i >= targetCount; i--) {
+                currentItems[i].remove();
+            }
+            renumberStudents();
+            saveUnitQuotas();
+            recordCurrentDateAssignments();
+            populateStudentDropdown();
+            showRotateToastMessage(`${unitTitle} listesi ${targetCount} kişiye düşürüldü.`);
+        } else if (currentItems.length < targetCount) {
+            const needed = targetCount - currentItems.length;
+            const activeKeys = getActiveHomeStudentKeys();
+            const absentKeys = getAbsentSetForCurrentDate();
+            const availableUnassigned = masterStudentList.filter(name => {
+                const key = normalizeTr(name);
+                return !activeKeys.has(key) && !absentKeys.has(key);
+            });
+
+            const toAdd = availableUnassigned.slice(0, needed);
+            toAdd.forEach(name => {
+                listEl.appendChild(createStudentListItem(name, getStudentPreferredShift(name)));
+            });
+
+            renumberStudents();
+            saveUnitQuotas();
+            recordCurrentDateAssignments();
+            populateStudentDropdown();
+
+            if (toAdd.length < needed) {
+                showRotateToastMessage(`Görevli olmayan aktif öğrenci yetersiz olduğu için ${toAdd.length} kişi eklendi.`);
+            } else {
+                showRotateToastMessage(`${unitTitle} listesi ${targetCount} kişiye tamamlandı.`);
+            }
+        } else {
+            saveUnitQuotas();
+            showRotateToastMessage(`${unitTitle} zaten ${targetCount} kişi.`);
+        }
+    }
+
+    // Görevli öğrenci sayısı az olduğunda, görevli sayısı en yüksek olandan az olana doğru olanlardan
+    // herhangi birilerini alarak kontenjanı eksik veya hiç görevli olmayan birimlere otomatik atayıp sayıyı tamamla
+    function fillEmptyUnitsFromCrowdedUnits() {
+        const cards = Array.from(document.querySelectorAll('#programGrid .card'));
+        const unitInfos = cards.map(card => {
+            const sel = card.querySelector('.unit-quota-select');
+            const quota = sel ? (parseInt(sel.value, 10) || 0) : 0;
+            return { card, quota };
+        }).filter(u => u.quota > 0);
+
+        while (true) {
+            const emptyUnits = unitInfos.filter(u => u.card.querySelectorAll('.student-list li').length === 0);
+            const underfilledUnits = unitInfos.filter(u => u.card.querySelectorAll('.student-list li').length < u.quota);
+
+            const targetPool = emptyUnits.length > 0 ? emptyUnits : underfilledUnits;
+            if (targetPool.length === 0) break;
+
+            targetPool.sort((a, b) => a.card.querySelectorAll('.student-list li').length - b.card.querySelectorAll('.student-list li').length);
+            const targetUnit = targetPool[0];
+            const targetCount = targetUnit.card.querySelectorAll('.student-list li').length;
+
+            const donorUnits = unitInfos
+                .filter(u => u.card !== targetUnit.card && u.card.querySelectorAll('.student-list li').length >= targetCount + 2)
+                .sort((a, b) => b.card.querySelectorAll('.student-list li').length - a.card.querySelectorAll('.student-list li').length);
+
+            if (donorUnits.length === 0) break;
+
+            const richestUnit = donorUnits[0];
+            const donorItems = Array.from(richestUnit.card.querySelectorAll('.student-list li'));
+            const randomIdx = Math.floor(Math.random() * donorItems.length);
+            const movedLi = donorItems[randomIdx];
+
+            targetUnit.card.querySelector('.student-list').appendChild(movedLi);
+        }
+
+        renumberStudents();
+    }
+
+    // Tüm Öğrenci Listesi menüsündeki - / + butonuyla öğrencinin o günkü pasiflik durumunu değiştir
+    function toggleStudentAbsentToday(index, event) {
+        if (event) event.stopPropagation();
+        const studentName = masterStudentList[index];
+        if (!studentName) return;
+
+        const key = normalizeTr(studentName);
+        const currentDate = getCurrentDateText();
+        const mapObj = loadAbsentStudentsMap();
+        const currentList = Array.isArray(mapObj[currentDate]) ? mapObj[currentDate] : [];
+        const absentSet = new Set(currentList);
+        const restoreMap = loadAbsentRestoreMap();
+        if (!restoreMap[currentDate]) restoreMap[currentDate] = {};
+
+        if (absentSet.has(key)) {
+            absentSet.delete(key);
+            mapObj[currentDate] = Array.from(absentSet);
+            saveAbsentStudentsMap(mapObj);
+
+            const alreadyAssigned = getActiveHomeStudentKeys().has(key);
+            if (!alreadyAssigned) {
+                const savedInfo = restoreMap[currentDate][key];
+                const cards = Array.from(document.querySelectorAll('#programGrid .card'));
+                let targetCard = null;
+                let shiftVal = (savedInfo && savedInfo.shift) ? savedInfo.shift : getStudentPreferredShift(studentName);
+
+                if (savedInfo && savedInfo.unit) {
+                    targetCard = cards.find(c => c.querySelector('.unit-title').innerText.trim() === savedInfo.unit) || null;
+                }
+                if (!targetCard) {
+                    targetCard = cards.find(c => {
+                        const sel = c.querySelector('.unit-quota-select');
+                        const quota = sel ? (parseInt(sel.value, 10) || 0) : 999;
+                        return c.querySelectorAll('.student-list li').length < quota;
+                    }) || cards[0];
+                }
+                if (targetCard) {
+                    const listEl = targetCard.querySelector('.student-list');
+                    listEl.appendChild(createStudentListItem(studentName, shiftVal));
+                    renumberStudents();
+                }
+            }
+            delete restoreMap[currentDate][key];
+            saveAbsentRestoreMap(restoreMap);
+            fillEmptyUnitsFromCrowdedUnits();
+            recordCurrentDateAssignments();
+        } else {
+            document.querySelectorAll('#programGrid .card').forEach(card => {
+                const unitTitle = card.querySelector('.unit-title').innerText.trim();
+                card.querySelectorAll('.student-list li').forEach(li => {
+                    const nameEl = li.querySelector('.student-name');
+                    if (nameEl && normalizeTr(nameEl.innerText) === key) {
+                        const shiftEl = li.querySelector('select.badge');
+                        restoreMap[currentDate][key] = {
+                            unit: unitTitle,
+                            shift: shiftEl ? shiftEl.value : 'S.Y.'
+                        };
+                        li.remove();
+                    }
+                });
+            });
+            saveAbsentRestoreMap(restoreMap);
+            absentSet.add(key);
+            mapObj[currentDate] = Array.from(absentSet);
+            saveAbsentStudentsMap(mapObj);
+            renumberStudents();
+            fillEmptyUnitsFromCrowdedUnits();
+            recordCurrentDateAssignments();
+        }
+
+        populateStudentDropdown();
+    }
+
+    // Birim kişi sayısı açılır kutularını doldur ve kayıtlı değerleri yükle
+    function initUnitQuotaSelectors() {
+        let savedQuotas = {};
+        try {
+            savedQuotas = JSON.parse(localStorage.getItem(UNIT_QUOTA_KEY)) || {};
+        } catch (e) {
+            savedQuotas = {};
+        }
+
+        document.querySelectorAll('#programGrid .card').forEach(card => {
+            const unitTitle = card.querySelector('.unit-title').innerText.trim();
+            const sel = card.querySelector('.unit-quota-select');
+            if (!sel) return;
+
+            const defaultVal = parseInt(sel.getAttribute('data-default-quota'), 10) || 1;
+            const targetVal = savedQuotas[unitTitle] !== undefined ? parseInt(savedQuotas[unitTitle], 10) : defaultVal;
+
+            sel.innerHTML = '';
+            for (let i = 0; i <= 25; i++) {
+                const opt = document.createElement('option');
+                opt.value = String(i);
+                opt.textContent = String(i);
+                if (i === targetVal) opt.selected = true;
+                sel.appendChild(opt);
+            }
+        });
+    }
+
+    // Seçilen birim kişi sayılarını kalıcı olarak kaydet
+    function saveUnitQuotas() {
+        const quotas = {};
+        document.querySelectorAll('#programGrid .card').forEach(card => {
+            const unitTitle = card.querySelector('.unit-title').innerText.trim();
+            const sel = card.querySelector('.unit-quota-select');
+            if (sel) {
+                quotas[unitTitle] = parseInt(sel.value, 10) || 0;
+            }
+        });
+        try {
+            localStorage.setItem(UNIT_QUOTA_KEY, JSON.stringify(quotas));
+        } catch (e) {}
+    }
+
+    // Ad SOYADI biçimlendirme yardımcısı
+    function formatAdSoyad(fullName) {
+        const clean = fullName.replace(/^\d+\.\s*/, '').trim();
+        const parts = clean.split(/\s+/);
+        if (parts.length === 0) return '';
+        if (parts.length === 1) {
+            return parts[0].charAt(0).toLocaleUpperCase('tr-TR') + parts[0].slice(1).toLocaleLowerCase('tr-TR');
+        }
+        const lastName = parts.pop().toLocaleUpperCase('tr-TR');
+        const firstNames = parts.map(p => p.charAt(0).toLocaleUpperCase('tr-TR') + p.slice(1).toLocaleLowerCase('tr-TR'));
+        return `${firstNames.join(' ')} ${lastName}`;
+    }
+
+    // Türkçe karakter normalizasyonu
+    function normalizeTr(str) {
+        return str
+            .replace(/^\d+\.\s*/, '')
+            .trim()
+            .toLocaleUpperCase('tr-TR')
+            .replace(/İ/g, 'I')
+            .replace(/Ş/g, 'S')
+            .replace(/Ğ/g, 'G')
+            .replace(/Ü/g, 'U')
+            .replace(/Ö/g, 'O')
+            .replace(/Ç/g, 'C');
+    }
+
+    // Ana sayfada yer alan öğrencilerin kümesi
+    function getActiveHomeStudentKeys() {
+        const activeKeys = new Set();
+        document.querySelectorAll('#programGrid .student-name').forEach(nameEl => {
+            activeKeys.add(normalizeTr(nameEl.innerText));
+        });
+        return activeKeys;
+    }
+
+    // YYYY-AA-GG formatını GG.AA.YYYY formatına çevir
+    function isoToTrDate(isoStr) {
+        const m = (isoStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+        return '15.12.2026';
+    }
+
+    // Aktif tarih metnini GG.AA.YYYY olarak al
+    function getCurrentDateText() {
+        const val = document.getElementById('dateInput').value.trim();
+        return isoToTrDate(val);
+    }
+
+    // Sistem saatine göre yerel YYYY-AA-GG tarihini döndür
+    function getLocalTodayIso() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Sağ üst boş alana canlı "15 ARALIK 2026 - SALI - 21:21:53" bilgisini yazdır
+    function updateLiveDateTimeDisplay() {
+        const displayEl = document.getElementById('liveDateTimeDisplay');
+        if (!displayEl) return;
+        const now = new Date();
+        const monthsTr = ['OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ', 'AĞUSTOS', 'EYLÜL', 'EKİM', 'KASIM', 'ARALIK'];
+        const daysTr = ['PAZAR', 'PAZARTESİ', 'SALI', 'ÇARŞAMBA', 'PERŞEMBE', 'CUMA', 'CUMARTESİ'];
+        const dayNum = now.getDate();
+        const monthName = monthsTr[now.getMonth()];
+        const yearNum = now.getFullYear();
+        const dayName = daysTr[now.getDay()];
+        const hh = String(now.getHours()).padStart(2, '0');
+        const min = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        displayEl.textContent = `${dayNum} ${monthName} ${yearNum} - ${dayName} - ${hh}:${min}:${ss}`;
+    }
+
+    let lastKnownSystemDayIso = getLocalTodayIso();
+
+    // Gece saat 00:00'ı geçtiğinde tarihi otomatik olarak ertesi güne geçir
+    function scheduleMidnightDateRollover() {
+        updateLiveDateTimeDisplay();
+        setInterval(() => {
+            updateLiveDateTimeDisplay();
+            const currentSystemDayIso = getLocalTodayIso();
+            if (currentSystemDayIso !== lastKnownSystemDayIso) {
+                lastKnownSystemDayIso = currentSystemDayIso;
+                const dateEl = document.getElementById('dateInput');
+                if (dateEl && dateEl.value !== currentSystemDayIso) {
+                    dateEl.value = currentSystemDayIso;
+                    onDatePickerChange();
+                }
+            }
+        }, 1000);
+    }
+
+    // Alt açıklama şeridindeki S.Y. / Ö.S. / T canlı sayaçlarını güncelle
+    function updateShiftSummaryCounts() {
+        let countSY = 0;
+        let countOS = 0;
+        let countT = 0;
+
+        document.querySelectorAll('#programGrid .student-list li select.badge').forEach(sel => {
+            if (sel.value === 'S.Y.') countSY++;
+            else if (sel.value === 'Ö.S.') countOS++;
+            else if (sel.value === 'T') countT++;
+        });
+
+        const syEl = document.getElementById('shiftCountSY');
+        const osEl = document.getElementById('shiftCountOS');
+        const tEl = document.getElementById('shiftCountT');
+        if (syEl) syEl.textContent = `(${countSY} Kişi)`;
+        if (osEl) osEl.textContent = `(${countOS} Kişi)`;
+        if (tEl) tEl.textContent = `(${countT} Kişi)`;
+    }
+
+    // Kayıtlı çalışma geçmişini oku
+    function loadWorkHistory() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    // Çalışma geçmişini kaydet
+    function saveWorkHistory(historyObj) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(historyObj));
+        } catch (e) {}
+    }
+
+    // Günlük anlık görünümleri (tarih -> birim dağılımları) oku/kaydet
+    function loadDailySnapshots() {
+        try {
+            return JSON.parse(localStorage.getItem(DAILY_SNAPSHOT_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveDailySnapshots(snapshots) {
+        try {
+            localStorage.setItem(DAILY_SNAPSHOT_KEY, JSON.stringify(snapshots));
+        } catch (e) {}
+    }
+
+    // Ekrandaki mevcut dağılımı o günün tarihiyle kayıt altına al
+    function recordCurrentDateAssignments() {
+        const currentDate = getCurrentDateText();
+        const history = loadWorkHistory();
+        const snapshots = loadDailySnapshots();
+        const dayUnits = {};
+        const masterShifts = loadMasterShiftsMap();
+
+        Object.keys(history).forEach(key => {
+            history[key].records = history[key].records.filter(r => r.date !== currentDate);
+        });
+
+        document.querySelectorAll('.card').forEach(card => {
+            const unitTitle = card.querySelector('.unit-title').innerText.trim();
+            const supervisorEl = card.querySelector('.supervisor');
+            const supervisor = supervisorEl ? supervisorEl.innerText.trim() : '-';
+            dayUnits[unitTitle] = [];
+
+            card.querySelectorAll('.student-list li').forEach(li => {
+                const formattedName = formatAdSoyad(li.querySelector('.student-name').innerText);
+                const shift = li.querySelector('select.badge').value;
+                const key = normalizeTr(formattedName);
+                masterShifts[key] = shift;
+
+                dayUnits[unitTitle].push({
+                    name: formattedName,
+                    shift: shift
+                });
+
+                if (!history[key]) {
+                    history[key] = {
+                        displayName: formattedName,
+                        records: []
+                    };
+                }
+
+                history[key].records.push({
+                    date: currentDate,
+                    unit: unitTitle,
+                    supervisor: supervisor,
+                    shift: shift
+                });
+            });
+        });
+
+        snapshots[currentDate] = dayUnits;
+        saveMasterShiftsMap(masterShifts);
+        saveWorkHistory(history);
+        saveDailySnapshots(snapshots);
+        updateShiftSummaryCounts();
+    }
+
+    // Takvimden tarih seçildiğinde o tarihte görevli olan öğrenci dağılımını ekrana getir
+    function onDatePickerChange() {
+        const selectedDate = getCurrentDateText();
+        const snapshots = loadDailySnapshots();
+        const history = loadWorkHistory();
+        const cards = Array.from(document.querySelectorAll('#programGrid .card'));
+        const absentKeys = getAbsentSetForCurrentDate();
+
+        if (snapshots[selectedDate]) {
+            const savedUnits = snapshots[selectedDate];
+            cards.forEach(card => {
+                const unitTitle = card.querySelector('.unit-title').innerText.trim();
+                const listEl = card.querySelector('.student-list');
+                const unitEntries = savedUnits[unitTitle] || [];
+                listEl.innerHTML = '';
+                unitEntries.forEach(entry => {
+                    if (!absentKeys.has(normalizeTr(entry.name))) {
+                        listEl.appendChild(createStudentListItem(entry.name, entry.shift || 'S.Y.'));
+                    }
+                });
+            });
+            renumberStudents();
+            fillEmptyUnitsFromCrowdedUnits();
+            updateShiftSummaryCounts();
+            populateStudentDropdown();
+            closeStudentHistory();
+            return;
+        }
+
+        const recordsByUnit = {};
+        let foundInHistory = false;
+        Object.values(history).forEach(stu => {
+            if (Array.isArray(stu.records)) {
+                stu.records.forEach(rec => {
+                    if (rec.date === selectedDate) {
+                        foundInHistory = true;
+                        if (!recordsByUnit[rec.unit]) recordsByUnit[rec.unit] = [];
+                        recordsByUnit[rec.unit].push({
+                            name: stu.displayName,
+                            shift: rec.shift || 'S.Y.'
+                        });
+                    }
+                });
+            }
+        });
+
+        if (foundInHistory) {
+            cards.forEach(card => {
+                const unitTitle = card.querySelector('.unit-title').innerText.trim();
+                const listEl = card.querySelector('.student-list');
+                const unitEntries = recordsByUnit[unitTitle] || [];
+                listEl.innerHTML = '';
+                unitEntries.forEach(entry => {
+                    if (!absentKeys.has(normalizeTr(entry.name))) {
+                        listEl.appendChild(createStudentListItem(entry.name, entry.shift));
+                    }
+                });
+            });
+            renumberStudents();
+            fillEmptyUnitsFromCrowdedUnits();
+            updateShiftSummaryCounts();
+            populateStudentDropdown();
+            closeStudentHistory();
+            return;
+        }
+
+        purgeAbsentStudentsFromCards();
+        fillEmptyUnitsFromCrowdedUnits();
+        recordCurrentDateAssignments();
+        populateStudentDropdown();
+        closeStudentHistory();
+    }
+
+    // Her birimin başlığındaki açılır nümerik kişi sayısına göre öğrencileri farklı birimlere dağıt
+    function rotateStudentUnits() {
+        purgeAbsentStudentsFromCards();
+        recordCurrentDateAssignments();
+
+        const sameDayAbsentKeys = getAbsentSetForCurrentDate();
+
+        const cards = Array.from(document.querySelectorAll('#programGrid .card'));
+        const unitSlots = [];
+        const students = [];
+        const history = loadWorkHistory();
+        const presentKeys = new Set();
+
+        cards.forEach((card, unitIdx) => {
+            const unitTitle = card.querySelector('.unit-title').innerText.trim();
+            const listEl = card.querySelector('.student-list');
+            const quotaSelect = card.querySelector('.unit-quota-select');
+            const quota = quotaSelect ? (parseInt(quotaSelect.value, 10) || 0) : listEl.querySelectorAll('li').length;
+
+            for (let s = 0; s < quota; s++) {
+                unitSlots.push({ unitIdx, unitTitle, listEl });
+            }
+
+            const items = Array.from(listEl.querySelectorAll('li'));
+            items.forEach(li => {
+                const formattedName = formatAdSoyad(li.querySelector('.student-name').innerText);
+                const shift = li.querySelector('select.badge').value;
+                const key = normalizeTr(formattedName);
+                presentKeys.add(key);
+
+                if (sameDayAbsentKeys.has(key)) return;
+
+                const pastCounts = {};
+                if (history[key] && Array.isArray(history[key].records)) {
+                    history[key].records.forEach(rec => {
+                        pastCounts[rec.unit] = (pastCounts[rec.unit] || 0) + 1;
+                    });
+                }
+
+                students.push({
+                    rawName: formattedName,
+                    shift,
+                    currentUnitIdx: unitIdx,
+                    currentUnitTitle: unitTitle,
+                    pastCounts
+                });
+            });
+        });
+
+        masterStudentList.forEach(mName => {
+            const mKey = normalizeTr(mName);
+            if (!presentKeys.has(mKey) && !sameDayAbsentKeys.has(mKey) && students.length < unitSlots.length) {
+                const pastCounts = {};
+                if (history[mKey] && Array.isArray(history[mKey].records)) {
+                    history[mKey].records.forEach(rec => {
+                        pastCounts[rec.unit] = (pastCounts[rec.unit] || 0) + 1;
+                    });
+                }
+
+                students.push({
+                    rawName: formatAdSoyad(mName),
+                    shift: getStudentPreferredShift(mName),
+                    currentUnitIdx: -1,
+                    currentUnitTitle: '',
+                    pastCounts
+                });
+            }
+        });
+
+        if (unitSlots.length === 0 || students.length === 0) {
+            cards.forEach(card => {
+                card.querySelector('.student-list').innerHTML = '';
+            });
+            renumberStudents();
+            recordCurrentDateAssignments();
+            populateStudentDropdown();
+            return;
+        }
+
+        let bestAssignment = null;
+        let bestScore = Infinity;
+
+        for (let attempt = 0; attempt < 350; attempt++) {
+            const candidate = [...students];
+            for (let i = candidate.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [candidate[i], candidate[j]] = [candidate[j], candidate[i]];
+            }
+
+            const activeLen = Math.min(candidate.length, unitSlots.length);
+
+            for (let i = 0; i < activeLen; i++) {
+                if (candidate[i].currentUnitIdx === unitSlots[i].unitIdx) {
+                    for (let j = 0; j < candidate.length; j++) {
+                        if (i === j) continue;
+                        const targetSlotJUnit = j < unitSlots.length ? unitSlots[j].unitIdx : -2;
+                        if (
+                            candidate[j].currentUnitIdx !== unitSlots[i].unitIdx &&
+                            candidate[i].currentUnitIdx !== targetSlotJUnit
+                        ) {
+                            [candidate[i], candidate[j]] = [candidate[j], candidate[i]];
+                            break;
+                        }
+                    }
+                }
+            }
+
+            let score = 0;
+            for (let i = 0; i < activeLen; i++) {
+                const targetUnit = unitSlots[i].unitTitle;
+                if (candidate[i].currentUnitIdx === unitSlots[i].unitIdx) {
+                    score += 1000;
+                }
+                score += (candidate[i].pastCounts[targetUnit] || 0) * 10;
+            }
+
+            if (score < bestScore) {
+                bestScore = score;
+                bestAssignment = candidate.slice(0, activeLen);
+                if (score === 0) break;
+            }
+        }
+
+        if (!bestAssignment) return;
+
+        cards.forEach(card => {
+            card.querySelector('.student-list').innerHTML = '';
+        });
+
+        bestAssignment.forEach((stu, idx) => {
+            if (sameDayAbsentKeys.has(normalizeTr(stu.rawName))) return;
+            const targetList = unitSlots[idx].listEl;
+            const newLi = createStudentListItem(stu.rawName, stu.shift);
+            targetList.appendChild(newLi);
+        });
+
+        renumberStudents();
+        purgeAbsentStudentsFromCards();
+        fillEmptyUnitsFromCrowdedUnits();
+        recordCurrentDateAssignments();
+        populateStudentDropdown();
+    }
+
+    // Öğrenci Çalışma Geçmişi Tablosunu Çiz
+    function renderStudentHistoryView(rawName) {
+        currentHistoryStudentName = rawName;
+        const key = normalizeTr(rawName);
+        const history = loadWorkHistory();
+        const studentData = history[key];
+
+        closeAllDropdowns();
+        document.getElementById('programGrid').style.display = 'none';
+        document.getElementById('legendBox').style.display = 'none';
+
+        const historyView = document.getElementById('historyView');
+        historyView.classList.add('active');
+
+        document.getElementById('historyStudentTitle').textContent = formatAdSoyad(rawName);
+        const tableContainer = document.getElementById('historyTableContainer');
+
+        if (!studentData || studentData.records.length === 0) {
+            document.getElementById('historyStudentSubtitle').textContent = 'Bu öğrenci için henüz kayıtlı bir birim çalışması bulunmuyor.';
+            tableContainer.innerHTML = `<div class="empty-history">Kayıt bulunamadı. Öğrenciyi birime eklediğinizde tarih ve birim bilgisi otomatik kaydedilir.</div>`;
+            return;
+        }
+
+        document.getElementById('historyStudentSubtitle').textContent = `Toplam ${studentData.records.length} günlük çalışma kaydı bulundu`;
+
+        let rowsHtml = '';
+        studentData.records.forEach((rec, idx) => {
+            const badgeClass = rec.shift === 'Ö.S.' ? 'badge-os' : (rec.shift === 'T' ? 'badge-t' : 'badge-sy');
+            rowsHtml += `
+                <tr>
+                    <td><strong>${idx + 1}</strong></td>
+                    <td>${rec.date}</td>
+                    <td><strong>${rec.unit}</strong></td>
+                    <td>${rec.supervisor}</td>
+                    <td><span class="badge ${badgeClass}" style="cursor:default; display:inline-block;">${rec.shift}</span></td>
+                    <td style="text-align:center;"><button type="button" class="btn-delete" title="Bu Kaydı Sil" onclick="deleteHistoryRecord(${idx})">🗑️</button></td>
+                </tr>
+            `;
+        });
+
+        tableContainer.innerHTML = `
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th style="width:60px;">#</th>
+                        <th>Çalışma Tarihi</th>
+                        <th>Çalıştığı Birim</th>
+                        <th>Birim Sorumlusu</th>
+                        <th>Vardiya</th>
+                        <th style="width:60px; text-align:center;">Sil</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rowsHtml}
+                </tbody>
+            </table>
+        `;
+    }
+
+    // Öğrenci Çalışma Geçmişi Ekranını Aç
+    function openStudentHistory(nameOrEl) {
+        const rawName = typeof nameOrEl === 'string'
+            ? nameOrEl
+            : nameOrEl.innerText.replace(/^\d+\.\s*/, '').trim();
+
+        recordCurrentDateAssignments();
+        renderStudentHistoryView(rawName);
+    }
+
+    // Tekil çalışma geçmişi satırını sil
+    function deleteHistoryRecord(recordIndex) {
+        if (!currentHistoryStudentName) return;
+        const key = normalizeTr(currentHistoryStudentName);
+        const history = loadWorkHistory();
+        if (history[key] && Array.isArray(history[key].records)) {
+            history[key].records.splice(recordIndex, 1);
+            saveWorkHistory(history);
+        }
+        renderStudentHistoryView(currentHistoryStudentName);
+    }
+
+    // Açık olan öğrencinin tüm çalışma geçmişini temizle
+    function clearCurrentStudentHistory() {
+        if (!currentHistoryStudentName) return;
+        const key = normalizeTr(currentHistoryStudentName);
+        const history = loadWorkHistory();
+        if (history[key]) {
+            history[key].records = [];
+            saveWorkHistory(history);
+        }
+        renderStudentHistoryView(currentHistoryStudentName);
+    }
+
+    // Tüm öğrencilerin çalışma geçmişini temizle
+    function clearAllStudentsHistory() {
+        saveWorkHistory({});
+        saveDailySnapshots({});
+        if (currentHistoryStudentName) {
+            renderStudentHistoryView(currentHistoryStudentName);
+        }
+    }
+
+    // Ana Sayfaya Geri Dön
+    function closeStudentHistory() {
+        document.getElementById('historyView').classList.remove('active');
+        document.getElementById('programGrid').style.display = 'grid';
+        document.getElementById('legendBox').style.display = 'flex';
+    }
+
+    // Vardiya rozeti değiştiğinde rengini güncelle ve kaydet
+    function updateBadgeStyle(selectEl) {
+        selectEl.classList.remove('badge-sy', 'badge-os', 'badge-t');
+        if (selectEl.value === 'S.Y.') {
+            selectEl.classList.add('badge-sy');
+        } else if (selectEl.value === 'Ö.S.') {
+            selectEl.classList.add('badge-os');
+        } else if (selectEl.value === 'T') {
+            selectEl.classList.add('badge-t');
+        }
+        recordCurrentDateAssignments();
+        populateStudentDropdown();
+    }
+
+    // Birim listesinden öğrenci çıkar
+    function removeStudent(btnEl) {
+        const li = btnEl.closest('li');
+        if (li) {
+            li.remove();
+            renumberStudents();
+            fillEmptyUnitsFromCrowdedUnits();
+            recordCurrentDateAssignments();
+            populateStudentDropdown();
+        }
+    }
+
+    // Ana listeden öğrenciyi tamamen sil
+    function removeStudentFromMaster(index, event) {
+        if (event) event.stopPropagation();
+        const removedName = masterStudentList[index];
+        if (!removedName) return;
+        const removedKey = normalizeTr(removedName);
+
+        masterStudentList.splice(index, 1);
+        saveMasterStudentList();
+
+        document.querySelectorAll('#programGrid .student-list li').forEach(li => {
+            const nameEl = li.querySelector('.student-name');
+            if (nameEl && normalizeTr(nameEl.innerText) === removedKey) {
+                li.remove();
+            }
+        });
+
+        renumberStudents();
+        fillEmptyUnitsFromCrowdedUnits();
+        recordCurrentDateAssignments();
+        populateStudentDropdown();
+    }
+
+    // Yeni öğrenci satırı elementi oluştur (Ad SOYADI formatında)
+    function createStudentListItem(studentName, badgeValue = 'S.Y.') {
+        const li = document.createElement('li');
+        li.setAttribute('draggable', 'true');
+        const formattedName = formatAdSoyad(studentName);
+        const badgeClass = badgeValue === 'Ö.S.' ? 'badge-os' : (badgeValue === 'T' ? 'badge-t' : 'badge-sy');
+        li.innerHTML = `<div class="student-info"><span class="drag-handle">⋮⋮</span><span class="student-name" onclick="openStudentHistory(this)">1. ${formattedName}</span></div><div class="item-actions"><select class="badge ${badgeClass}" onchange="updateBadgeStyle(this)"><option value="S.Y." ${badgeValue === 'S.Y.' ? 'selected' : ''}>S.Y.</option><option value="Ö.S." ${badgeValue === 'Ö.S.' ? 'selected' : ''}>Ö.S.</option><option value="T" ${badgeValue === 'T' ? 'selected' : ''}>T</option></select><button type="button" class="btn-delete" title="Listeden Çıkar" onclick="removeStudent(this)">🗑️</button></div>`;
+        bindItemEvents(li);
+        return li;
+    }
+
+    // Tekil bir liste satırına sürükle-bırak olaylarını bağla
+    function bindItemEvents(item) {
+        item.addEventListener('dragstart', function (e) {
+            draggedItem = this;
+            draggedFromMasterName = null;
+            setTimeout(() => this.classList.add('dragging'), 0);
+        });
+
+        item.addEventListener('dragend', function () {
+            this.classList.remove('dragging');
+            draggedItem = null;
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('drag-over'));
+            renumberStudents();
+            recordCurrentDateAssignments();
+            populateStudentDropdown();
+        });
+    }
+
+    // Sürükle-Bırak İşlemlerini Başlat
+    function initDragAndDrop() {
+        const listItems = document.querySelectorAll('.student-list li');
+        const lists = document.querySelectorAll('.student-list');
+
+        listItems.forEach(item => bindItemEvents(item));
+
+        lists.forEach(list => {
+            const card = list.closest('.card');
+
+            list.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                card.classList.add('drag-over');
+                const afterElement = getDragAfterElement(list, e.clientY);
+                if (draggedItem) {
+                    if (afterElement == null) {
+                        list.appendChild(draggedItem);
+                    } else {
+                        list.insertBefore(draggedItem, afterElement);
+                    }
+                }
+            });
+
+            list.addEventListener('dragleave', function () {
+                card.classList.remove('drag-over');
+            });
+
+            list.addEventListener('drop', function (e) {
+                e.preventDefault();
+                card.classList.remove('drag-over');
+
+                if (draggedFromMasterName) {
+                    const absentKeys = getAbsentSetForCurrentDate();
+                    if (absentKeys.has(normalizeTr(draggedFromMasterName))) {
+                        draggedFromMasterName = null;
+                        return;
+                    }
+
+                    const newLi = createStudentListItem(draggedFromMasterName, getStudentPreferredShift(draggedFromMasterName));
+                    const afterElement = getDragAfterElement(list, e.clientY);
+                    if (afterElement == null) {
+                        list.appendChild(newLi);
+                    } else {
+                        list.insertBefore(newLi, afterElement);
+                    }
+                    draggedFromMasterName = null;
+                    renumberStudents();
+                    recordCurrentDateAssignments();
+                    populateStudentDropdown();
+                }
+            });
+        });
+    }
+
+    function getDragAfterElement(container, y) {
+        const draggableElements = [...container.querySelectorAll('li:not(.dragging)')];
+
+        return draggableElements.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset: offset, element: child };
+            } else {
+                return closest;
+            }
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    function renumberStudents() {
+        const lists = document.querySelectorAll('.student-list');
+        lists.forEach(list => {
+            const names = list.querySelectorAll('.student-name');
+            names.forEach((nameEl, index) => {
+                const formattedName = formatAdSoyad(nameEl.innerText);
+                nameEl.innerText = `${index + 1}. ${formattedName}`;
+            });
+        });
+    }
+
+    function closeAllDropdowns() {
+        document.querySelectorAll('.master-dropdown').forEach(d => d.classList.remove('open'));
+    }
+
+    function toggleMasterDropdown(dropdownId = 'masterDropdown') {
+        const target = document.getElementById(dropdownId);
+        if (!target) return;
+        const wasOpen = target.classList.contains('open');
+        closeAllDropdowns();
+        if (!wasOpen) {
+            target.classList.add('open');
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.master-dropdown')) {
+            closeAllDropdowns();
+        }
+    });
+
+    function populateStudentDropdown() {
+        const container = document.getElementById('masterStudentListContainer');
+        const label = document.getElementById('masterDropdownLabel');
+        const assignedContainer = document.getElementById('assignedStudentListContainer');
+        const assignedLabel = document.getElementById('assignedDropdownLabel');
+        const unassignedContainer = document.getElementById('unassignedStudentListContainer');
+        const unassignedLabel = document.getElementById('unassignedDropdownLabel');
+
+        const activeKeys = getActiveHomeStudentKeys();
+        const absentKeys = getAbsentSetForCurrentDate();
+        label.textContent = `Tüm Öğrenci Listesi (${masterStudentList.length} Öğrenci)`;
+        container.innerHTML = '';
+
+        masterStudentList.forEach((name, index) => {
+            const item = document.createElement('div');
+            const normKey = normalizeTr(name);
+            const isAssigned = activeKeys.has(normKey);
+            const isAbsent = absentKeys.has(normKey);
+
+            let itemClass = 'master-student-item';
+            if (isAbsent) {
+                itemClass += ' absent-today';
+            } else if (isAssigned) {
+                itemClass += ' assigned-active';
+            }
+            item.className = itemClass;
+            item.setAttribute('draggable', isAbsent ? 'false' : 'true');
+
+            const toggleSymbol = isAbsent ? '+' : '-';
+            const toggleTitle = isAbsent ? 'O gün aktif yap (+)' : 'O gün pasif yap (-)';
+            const toggleBtnClass = isAbsent ? 'master-absent-btn is-absent' : 'master-absent-btn';
+
+            const currentShift = getStudentPreferredShift(name);
+            const shiftBadgeClass = currentShift === 'Ö.S.' ? 'badge-os' : (currentShift === 'T' ? 'badge-t' : 'badge-sy');
+            const shiftSelectHtml = `<select class="badge ${shiftBadgeClass}" style="min-width:46px; padding:2px 6px; font-size:0.75rem;" onclick="event.stopPropagation()" onchange="changeMasterStudentShift(${index}, this, event)"><option value="S.Y." ${currentShift === 'S.Y.' ? 'selected' : ''}>S.Y.</option><option value="Ö.S." ${currentShift === 'Ö.S.' ? 'selected' : ''}>Ö.S.</option><option value="T" ${currentShift === 'T' ? 'selected' : ''}>T</option></select>`;
+
+            item.innerHTML = `<div><span style="color:#9ca3af; margin-right:6px;">⋮⋮</span><strong>${index + 1} -</strong> ${name}</div><div class="master-item-actions"><button type="button" class="${toggleBtnClass}" title="${toggleTitle}" onclick="toggleStudentAbsentToday(${index}, event)">${toggleSymbol}</button>${shiftSelectHtml}<button type="button" class="master-delete-btn" title="Ana Listeden Sil" onclick="removeStudentFromMaster(${index}, event)">🗑️</button></div>`;
+
+            item.addEventListener('dragstart', function (e) {
+                if (isAbsent) {
+                    e.preventDefault();
+                    return;
+                }
+                draggedFromMasterName = name;
+                draggedItem = null;
+                e.dataTransfer.setData('text/plain', name);
+            });
+
+            item.addEventListener('dragend', function () {
+                draggedFromMasterName = null;
+                document.querySelectorAll('.card').forEach(c => c.classList.remove('drag-over'));
+            });
+
+            item.addEventListener('click', function () {
+                openStudentHistory(name);
+            });
+
+            container.appendChild(item);
+        });
+
+        // Görevli Öğrenci Listesi ve Sayısı
+        const assignedEntries = [];
+        document.querySelectorAll('#programGrid .card').forEach(card => {
+            const unitTitle = card.querySelector('.unit-title').innerText.trim();
+            card.querySelectorAll('.student-list li').forEach(li => {
+                const formattedName = formatAdSoyad(li.querySelector('.student-name').innerText);
+                assignedEntries.push({ name: formattedName, unit: unitTitle });
+            });
+        });
+
+        assignedLabel.textContent = `Görevli Öğrenci (${assignedEntries.length})`;
+        assignedContainer.innerHTML = '';
+        if (assignedEntries.length === 0) {
+            assignedContainer.innerHTML = `<div style="padding:10px; font-size:0.85rem; color:#6b7280; text-align:center;">Görevli öğrenci bulunmuyor.</div>`;
+        } else {
+            assignedEntries.forEach((entry, idx) => {
+                const item = document.createElement('div');
+                item.className = 'master-student-item assigned-active';
+                item.innerHTML = `<div><strong>${idx + 1} -</strong> ${entry.name}</div><span style="font-size:0.72rem; color:#4b5563; max-width:115px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${entry.unit}">${entry.unit}</span>`;
+                item.addEventListener('click', function () {
+                    openStudentHistory(entry.name);
+                });
+                assignedContainer.appendChild(item);
+            });
+        }
+
+        // Görevli Olmayan Öğrenci Listesi ve Sayısı (Pasif yapılanlar burada sabit kalır)
+        const unassignedNames = masterStudentList.filter(name => !activeKeys.has(normalizeTr(name)));
+        unassignedLabel.textContent = `Görevli Olmayan Öğrenci (${unassignedNames.length})`;
+        unassignedContainer.innerHTML = '';
+        if (unassignedNames.length === 0) {
+            unassignedContainer.innerHTML = `<div style="padding:10px; font-size:0.85rem; color:#6b7280; text-align:center;">Tüm öğrenciler görevli.</div>`;
+        } else {
+            unassignedNames.forEach((name, idx) => {
+                const item = document.createElement('div');
+                const isAbsent = absentKeys.has(normalizeTr(name));
+                item.className = isAbsent ? 'master-student-item absent-today' : 'master-student-item';
+                item.setAttribute('draggable', isAbsent ? 'false' : 'true');
+                const statusBadge = isAbsent ? '<span style="font-size:0.72rem; color:#ff1e1e; font-weight:400;">Pasif</span>' : '<span style="font-size:0.75rem; color:#2563eb;">Geçmiş ›</span>';
+                item.innerHTML = `<div><span style="color:#9ca3af; margin-right:6px;">⋮⋮</span><strong>${idx + 1} -</strong> ${name}</div>${statusBadge}`;
+
+                item.addEventListener('dragstart', function (e) {
+                    if (isAbsent) {
+                        e.preventDefault();
+                        return;
+                    }
+                    draggedFromMasterName = name;
+                    draggedItem = null;
+                    e.dataTransfer.setData('text/plain', name);
+                });
+
+                item.addEventListener('dragend', function () {
+                    draggedFromMasterName = null;
+                    document.querySelectorAll('.card').forEach(c => c.classList.remove('drag-over'));
+                });
+
+                item.addEventListener('click', function () {
+                    openStudentHistory(name);
+                });
+
+                unassignedContainer.appendChild(item);
+            });
+        }
+    }
+
+    function addManualStudent() {
+        const input = document.getElementById('newStudentInput');
+        const rawName = input.value.trim();
+        if (!rawName) return;
+
+        const formattedName = formatAdSoyad(rawName);
+        const exists = masterStudentList.some(n => normalizeTr(n) === normalizeTr(formattedName));
+        if (!exists) {
+            masterStudentList.push(formattedName);
+            saveMasterStudentList();
+        }
+
+        const firstList = document.querySelector('.student-list');
+        if (firstList) {
+            const li = createStudentListItem(formattedName, getStudentPreferredShift(formattedName));
+            firstList.appendChild(li);
+            renumberStudents();
+            recordCurrentDateAssignments();
+        }
+
+        populateStudentDropdown();
+        input.value = '';
+    }
+
+    function filterList() {
+        closeStudentHistory();
+        const input = document.getElementById('searchInput').value.toLocaleLowerCase('tr-TR');
+        const cards = document.querySelectorAll('.card');
+
+        if (!input) {
+            document.querySelectorAll('.student-list li').forEach(li => li.classList.remove('highlighted'));
+        }
+
+        cards.forEach(card => {
+            const headerText = card.querySelector('.card-header').innerText.toLocaleLowerCase('tr-TR');
+            const items = card.querySelectorAll('.student-list li');
+            let hasVisibleItem = false;
+
+            items.forEach(item => {
+                const nameText = item.querySelector('.student-name').innerText.toLocaleLowerCase('tr-TR');
+                const badgeText = item.querySelector('select.badge').value.toLocaleLowerCase('tr-TR');
+                if (nameText.includes(input) || badgeText.includes(input) || headerText.includes(input)) {
+                    item.style.display = 'flex';
+                    hasVisibleItem = true;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            card.style.display = hasVisibleItem ? 'flex' : 'none';
+        });
+    }
+
+    // Sayfa yüklendiğinde çalıştır
+    initUnitQuotaSelectors();
+    initDragAndDrop();
+    purgeAbsentStudentsFromCards();
+    fillEmptyUnitsFromCrowdedUnits();
+    populateStudentDropdown();
+    recordCurrentDateAssignments();
+    scheduleMidnightDateRollover();
+</script>
+
+</body>
+</html>
