@@ -1514,6 +1514,7 @@
         </div>
         <div class="weekly-modal-footer">
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-print" onclick="printWeeklySchedulePortrait()">Yazdır / PDF (A4 Dikey)</button>
                 <button type="button" class="btn" style="background:#2563eb;" onclick="closeWeeklyScheduleModal()">Tamam</button>
             </div>
         </div>
@@ -2435,6 +2436,223 @@
 
     function closeWeeklyScheduleModal() {
         document.getElementById('weeklyModalOverlay').classList.remove('active');
+    }
+
+    // Haftalık çalışma programını A4 Dikey olarak net bir şekilde yazdır
+    function printWeeklySchedulePortrait() {
+        const dayCounts = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
+        let rowsHtml = '';
+
+        masterStudentList.forEach((name, idx) => {
+            const key = normalizeTr(name);
+            const sched = weeklyScheduleMap[key] || { '1': '', '2': '', '3': '', '4': '', '5': '' };
+            ['1', '2', '3', '4', '5'].forEach(dk => {
+                if (sched[dk]) dayCounts[dk]++;
+            });
+
+            const cellHtml = (dk) => {
+                const val = sched[dk] || '';
+                if (val === 'S.Y.') return `<td class="shift-sy">S.Y.</td>`;
+                if (val === 'Ö.S.') return `<td class="shift-os">Ö.S.</td>`;
+                if (val === 'T') return `<td class="shift-t">T</td>`;
+                return `<td class="shift-empty">-</td>`;
+            };
+
+            rowsHtml += `
+                <tr>
+                    <td class="col-no">${idx + 1}</td>
+                    <td class="col-name">${name}</td>
+                    ${cellHtml('1')}
+                    ${cellHtml('2')}
+                    ${cellHtml('3')}
+                    ${cellHtml('4')}
+                    ${cellHtml('5')}
+                </tr>
+            `;
+        });
+
+        const printWin = window.open('', '_blank', 'width=900,height=1100');
+        if (!printWin) {
+            showRotateToastMessage('Tarayıcı açılır pencereyi engelledi. Lütfen izin verin.');
+            return;
+        }
+
+        printWin.document.write(`<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>SBF İŞKUR Haftalık Çalışma Programı</title>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        body {
+            background: #ffffff;
+            color: #111827;
+            padding: 2mm;
+        }
+        .header {
+            background: linear-gradient(90deg, #1e3c72, #b91c1c);
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .header h2 {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+        .header span {
+            font-size: 10px;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            padding: 4px 10px;
+            margin-bottom: 6px;
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .stat-pills {
+            display: flex;
+            gap: 8px;
+        }
+        .pill {
+            background: #e2e8f0;
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9.2px;
+        }
+        th {
+            background: #1e293b;
+            color: #ffffff;
+            padding: 4px 6px;
+            font-size: 9.2px;
+            font-weight: 700;
+            border: 1px solid #1e293b;
+            text-align: center;
+        }
+        th.col-no, td.col-no {
+            width: 28px;
+            text-align: center;
+            font-weight: 700;
+        }
+        th.col-name, td.col-name {
+            text-align: left;
+            padding-left: 8px;
+            font-weight: 600;
+        }
+        td {
+            padding: 2.8px 5px;
+            border: 1px solid #cbd5e1;
+            text-align: center;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+        tr:nth-child(even) td.col-no,
+        tr:nth-child(even) td.col-name {
+            background: #f8fafc;
+        }
+        td.shift-sy {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        td.shift-os {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        td.shift-t {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        td.shift-empty {
+            color: #94a3b8;
+            font-weight: 400;
+        }
+        .legend {
+            margin-top: 6px;
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            font-size: 9px;
+            font-weight: 700;
+            color: #334155;
+        }
+        .leg-box {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>SBF İŞKUR HAFTALIK ÇALIŞMA PROGRAMI (PAZARTESİ - CUMA)</h2>
+        <span>Toplam: ${masterStudentList.length} Öğrenci</span>
+    </div>
+    <div class="stats-bar">
+        <span>Günlük Öğrenci Dağılımı</span>
+        <div class="stat-pills">
+            <span class="pill">Pzt: ${dayCounts['1']}</span>
+            <span class="pill">Sal: ${dayCounts['2']}</span>
+            <span class="pill">Çar: ${dayCounts['3']}</span>
+            <span class="pill">Per: ${dayCounts['4']}</span>
+            <span class="pill">Cum: ${dayCounts['5']}</span>
+        </div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th class="col-no">No</th>
+                <th class="col-name">Öğrenci Adı Soyadı</th>
+                <th style="width:68px;">Pazartesi</th>
+                <th style="width:68px;">Salı</th>
+                <th style="width:68px;">Çarşamba</th>
+                <th style="width:68px;">Perşembe</th>
+                <th style="width:68px;">Cuma</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${rowsHtml}
+        </tbody>
+    </table>
+    <div class="legend">
+        <div><span class="leg-box" style="background:#dbeafe;color:#1e40af;">S.Y.</span> Sabah / Yarım Gün</div>
+        <div><span class="leg-box" style="background:#fef3c7;color:#92400e;">Ö.S.</span> Öğleden Sonra</div>
+        <div><span class="leg-box" style="background:#fee2e2;color:#991b1b;">T</span> Tam Gün</div>
+    </div>
+</body>
+</html>`);
+        printWin.document.close();
+        printWin.focus();
+        setTimeout(() => {
+            printWin.print();
+        }, 250);
     }
 
     function renderWeeklyScheduleTable() {
