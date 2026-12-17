@@ -646,6 +646,16 @@
             margin-left: auto;
         }
 
+        .print-date-display {
+            display: none;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #1f2937;
+            white-space: nowrap;
+            align-self: center;
+            margin-left: auto;
+        }
+
         .btn-logout {
             background: #dc2626;
             color: #ffffff;
@@ -1375,7 +1385,8 @@
                 flex-wrap: nowrap !important;
             }
             .header-top-bar {
-                width: auto !important;
+                width: 100% !important;
+                align-items: center !important;
             }
             .title-group h1 {
                 font-size: 1.3rem !important;
@@ -1387,23 +1398,10 @@
                 margin-top: 2px !important;
                 color: #374151 !important;
             }
-            .live-datetime-display, .btn-logout, .search-box, .master-dropdown, .status-dropdown-row, .add-student-input, .btn-add, .btn-print, .btn-rotate, .btn-weekly, .print-rotate-group, .drag-handle, .btn-delete, .history-view, .unit-quota-select, .btn-unit-refresh {
-                display: none !important;
+            .print-date-display {
+                display: block !important;
             }
-            .controls {
-                width: auto !important;
-            }
-            .right-action-group {
-                margin-left: 0 !important;
-            }
-            .date-box {
-                border: none !important;
-                font-weight: 700 !important;
-                font-size: 1rem !important;
-                text-align: right;
-                padding: 0 !important;
-            }
-            .date-box::-webkit-calendar-picker-indicator {
+            .live-datetime-display, .btn-logout, .search-box, .master-dropdown, .status-dropdown-row, .add-student-input, .btn-add, .btn-print, .btn-rotate, .btn-weekly, .print-rotate-group, .drag-handle, .btn-delete, .history-view, .unit-quota-select, .btn-unit-refresh, .controls {
                 display: none !important;
             }
             .grid {
@@ -1547,6 +1545,7 @@
                 <h1>SBF İŞKUR GÜNLÜK ÇALIŞMA PROGRAMI</h1>
                 <p>© 2026 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.</p>
             </div>
+            <div class="print-date-display" id="printDateDisplay"></div>
             <div class="live-datetime-display" id="liveDateTimeDisplay"></div>
             <button type="button" class="btn-logout" onclick="logoutSystem()" title="Sistemden Çıkış Yap">Çıkış</button>
         </div>
@@ -1750,6 +1749,86 @@
 </div>
 
 <script>
+    // =========================================================================
+    // 4 BİLGİSAYAR ARASI OTOMATİK SENKRONİZASYON AYARI
+    // Google Apps Script Web App URL'nizi aşağıdaki tırnakların içine yapıştırın:
+    // =========================================================================
+    const SYNC_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzeNYPKWGnz2kMJXL_HszyGtPPgqi8taMikkdiVHFvpa3axB2dMmRm9dlTjJBdgBEQy/exec';
+    const SYNC_UPDATED_AT_KEY = 'sbf_iskur_last_sync_ts_v1';
+    let syncPushTimer = null;
+    let isApplyingRemoteSync = false;
+
+    function getAllSyncPayload() {
+        return {
+            updatedAt: Date.now(),
+            workHistory: localStorage.getItem(STORAGE_KEY) || '{}',
+            dailySnapshots: localStorage.getItem(DAILY_SNAPSHOT_KEY) || '{}',
+            unitQuotas: localStorage.getItem(UNIT_QUOTA_KEY) || '{}',
+            masterList: localStorage.getItem(MASTER_LIST_KEY) || '[]',
+            masterShifts: localStorage.getItem(MASTER_SHIFTS_KEY) || '{}',
+            weeklySchedule: localStorage.getItem(WEEKLY_SCHEDULE_KEY) || '{}',
+            absentStudents: localStorage.getItem(ABSENT_STUDENTS_KEY) || '{}',
+            absentRestore: localStorage.getItem(ABSENT_RESTORE_KEY) || '{}'
+        };
+    }
+
+    function scheduleCloudPush() {
+        if (!SYNC_ENDPOINT || isApplyingRemoteSync) return;
+        const nowTs = Date.now();
+        localStorage.setItem(SYNC_UPDATED_AT_KEY, String(nowTs));
+        if (syncPushTimer) clearTimeout(syncPushTimer);
+        syncPushTimer = setTimeout(async () => {
+            try {
+                const payload = getAllSyncPayload();
+                payload.updatedAt = nowTs;
+                await fetch(SYNC_ENDPOINT, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (e) {}
+        }, 600);
+    }
+
+    async function pullFromCloudSync(forceRender = false) {
+        if (!SYNC_ENDPOINT || isApplyingRemoteSync) return;
+        try {
+            const sep = SYNC_ENDPOINT.includes('?') ? '&' : '?';
+            const res = await fetch(`${SYNC_ENDPOINT}${sep}t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data || !data.updatedAt) return;
+
+            const localTs = parseInt(localStorage.getItem(SYNC_UPDATED_AT_KEY) || '0', 10);
+            if (!forceRender && data.updatedAt <= localTs) return;
+
+            isApplyingRemoteSync = true;
+            if (data.workHistory) localStorage.setItem(STORAGE_KEY, data.workHistory);
+            if (data.dailySnapshots) localStorage.setItem(DAILY_SNAPSHOT_KEY, data.dailySnapshots);
+            if (data.unitQuotas) localStorage.setItem(UNIT_QUOTA_KEY, data.unitQuotas);
+            if (data.masterList) localStorage.setItem(MASTER_LIST_KEY, data.masterList);
+            if (data.masterShifts) localStorage.setItem(MASTER_SHIFTS_KEY, data.masterShifts);
+            if (data.weeklySchedule) localStorage.setItem(WEEKLY_SCHEDULE_KEY, data.weeklySchedule);
+            if (data.absentStudents) localStorage.setItem(ABSENT_STUDENTS_KEY, data.absentStudents);
+            if (data.absentRestore) localStorage.setItem(ABSENT_RESTORE_KEY, data.absentRestore);
+            localStorage.setItem(SYNC_UPDATED_AT_KEY, String(data.updatedAt));
+
+            // Bellekteki listeleri yenile ve ekrana uygula
+            weeklyScheduleMap = loadWeeklyScheduleMap();
+            const reloadedMaster = loadMasterStudentList();
+            masterStudentList.length = 0;
+            reloadedMaster.forEach(n => masterStudentList.push(n));
+
+            initUnitQuotaSelectors();
+            updateHeaderWeeklyDayStats();
+            syncCurrentDateWithWeeklySchedule(false);
+            isApplyingRemoteSync = false;
+        } catch (e) {
+            isApplyingRemoteSync = false;
+        }
+    }
+
     // Giriş ekranı şifre kontrolü
     function checkSystemPassword() {
         const input = document.getElementById('systemPasswordInput');
@@ -1881,7 +1960,7 @@
         const dayInfo = getSelectedDayInfo();
         const dateStr = `${getCurrentDateText()} (${dayInfo.name})`;
         ctx.fillStyle = '#1f2937';
-        ctx.font = '800 30px "Segoe UI", Tahoma, sans-serif';
+        ctx.font = '800 32px "Segoe UI", Tahoma, sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(dateStr, pad + boxW - 34, pad + headerH / 2);
 
@@ -2067,11 +2146,56 @@
         }, 'image/png');
     }
 
+    // Programı kapatmadan ayrı yazdırma penceresinde tam A4 yatay ve tarihli yazdır
     function triggerBrowserPrint() {
-        closePrintPreviewModal();
+        if (!latestPrintPreviewCanvas) {
+            latestPrintPreviewCanvas = buildHighResProgramCanvas();
+        }
+        const imgDataUrl = latestPrintPreviewCanvas.toDataURL('image/png');
+        const dayInfo = getSelectedDayInfo();
+        const pageTitle = `SBF İŞKUR - ${getCurrentDateText()} (${dayInfo.name})`;
+
+        const printWin = window.open('', '_blank', 'width=1200,height=850');
+        if (!printWin) {
+            showRotateToastMessage('Tarayıcı açılır pencereyi engelledi. Lütfen açılır pencereye izin verin.');
+            return;
+        }
+
+        printWin.document.write(`<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>${pageTitle}</title>
+    <style>
+        @page { size: A4 landscape; margin: 0; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            overflow: hidden;
+        }
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <img src="${imgDataUrl}" alt="${pageTitle}">
+</body>
+</html>`);
+        printWin.document.close();
+        printWin.focus();
         setTimeout(() => {
-            window.print();
-        }, 120);
+            printWin.print();
+        }, 300);
     }
 
     // Görev Yerlerini Değiştir onay kutusunu aç
@@ -2345,6 +2469,7 @@
     function saveWeeklyScheduleMap(mapObj) {
         try {
             localStorage.setItem(WEEKLY_SCHEDULE_KEY, JSON.stringify(mapObj));
+            scheduleCloudPush();
         } catch (e) {}
     }
 
@@ -2365,6 +2490,7 @@
     function saveMasterStudentList() {
         try {
             localStorage.setItem(MASTER_LIST_KEY, JSON.stringify(masterStudentList));
+            scheduleCloudPush();
         } catch (e) {}
     }
 
@@ -2764,6 +2890,7 @@
     function saveMasterShiftsMap(mapObj) {
         try {
             localStorage.setItem(MASTER_SHIFTS_KEY, JSON.stringify(mapObj));
+            scheduleCloudPush();
         } catch (e) {}
     }
 
@@ -2841,6 +2968,7 @@
     function saveAbsentStudentsMap(mapObj) {
         try {
             localStorage.setItem(ABSENT_STUDENTS_KEY, JSON.stringify(mapObj));
+            scheduleCloudPush();
         } catch (e) {}
     }
 
@@ -2855,6 +2983,7 @@
     function saveAbsentRestoreMap(mapObj) {
         try {
             localStorage.setItem(ABSENT_RESTORE_KEY, JSON.stringify(mapObj));
+            scheduleCloudPush();
         } catch (e) {}
     }
 
@@ -3154,6 +3283,7 @@
         });
         try {
             localStorage.setItem(UNIT_QUOTA_KEY, JSON.stringify(quotas));
+            scheduleCloudPush();
         } catch (e) {}
     }
 
@@ -3249,6 +3379,7 @@
     function saveWorkHistory(historyObj) {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(historyObj));
+            scheduleCloudPush();
         } catch (e) {}
     }
 
@@ -3263,6 +3394,7 @@
     function saveDailySnapshots(snapshots) {
         try {
             localStorage.setItem(DAILY_SNAPSHOT_KEY, JSON.stringify(snapshots));
+            scheduleCloudPush();
         } catch (e) {}
     }
 
@@ -3322,10 +3454,15 @@
     function syncCurrentDateWithWeeklySchedule(forceReset = false) {
         const dayInfo = getSelectedDayInfo();
         const pill = document.getElementById('activeDayPill');
+        const printDateEl = document.getElementById('printDateDisplay');
         const weekendBanner = document.getElementById('weekendBanner');
         const weekendTitle = document.getElementById('weekendBannerTitle');
         const grid = document.getElementById('programGrid');
         const legend = document.getElementById('legendBox');
+
+        if (printDateEl) {
+            printDateEl.textContent = `${getCurrentDateText()} (${dayInfo.name})`;
+        }
 
         if (dayInfo.isWeekend) {
             if (pill) pill.textContent = `Seçili Gün: ${dayInfo.name} (Hafta Sonu Tatili)`;
@@ -4072,6 +4209,12 @@
     updateHeaderWeeklyDayStats();
     syncCurrentDateWithWeeklySchedule(false);
     scheduleMidnightDateRollover();
+
+    // Bulut senkronizasyonu aktifse açılışta çek ve 10 saniyede bir kontrol et
+    if (SYNC_ENDPOINT) {
+        pullFromCloudSync(true);
+        setInterval(() => pullFromCloudSync(false), 10000);
+    }
 </script>
 
 </body>
