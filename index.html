@@ -784,7 +784,7 @@
             position: absolute;
             top: calc(100% + 6px);
             left: 0;
-            width: 340px;
+            width: 450px;
             max-height: 360px;
             overflow-y: auto;
             background: white;
@@ -907,6 +907,23 @@
         .master-delete-btn:hover {
             color: #dc2626;
             background-color: #fee2e2;
+        }
+
+        .master-edit-btn {
+            background: transparent;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 2px 4px;
+            border-radius: 4px;
+            line-height: 1;
+            transition: color 0.15s, background-color 0.15s;
+        }
+
+        .master-edit-btn:hover {
+            color: #2563eb;
+            background-color: #dbeafe;
         }
 
         .add-student-input {
@@ -3859,6 +3876,107 @@
         }
     }
 
+    function editStudentNameInMaster(index, event) {
+        if (event) event.stopPropagation();
+        const oldName = masterStudentList[index];
+        if (!oldName) return;
+
+        const inputName = prompt('Öğrencinin adını ve soyadını düzeltin:', oldName);
+        if (inputName === null) return; // İptal'e basıldıysa çık
+
+        const cleanInput = inputName.trim();
+        if (!cleanInput) return;
+
+        const newName = formatAdSoyad(cleanInput);
+        const oldKey = normalizeTr(oldName);
+        const newKey = normalizeTr(newName);
+
+        if (newName === oldName) return;
+
+        // Başka bir öğrenciyle çakışma kontrolü
+        if (newKey !== oldKey && masterStudentList.some((n, i) => i !== index && normalizeTr(n) === newKey)) {
+            showRotateToastMessage('Bu isimde bir öğrenci zaten listede var!');
+            return;
+        }
+
+        // 1. Ana listede güncelle
+        masterStudentList[index] = newName;
+        masterStudentList.sort((a, b) => a.localeCompare(b, 'tr-TR'));
+        saveMasterStudentList();
+
+        // 2. Haftalık program anahtarını taşı
+        if (newKey !== oldKey && weeklyScheduleMap[oldKey]) {
+            weeklyScheduleMap[newKey] = weeklyScheduleMap[oldKey];
+            delete weeklyScheduleMap[oldKey];
+            saveWeeklyScheduleMap(weeklyScheduleMap);
+        }
+
+        // 3. Vardiya tercihleri haritasını taşı
+        const masterShifts = loadMasterShiftsMap();
+        if (newKey !== oldKey && masterShifts[oldKey]) {
+            masterShifts[newKey] = masterShifts[oldKey];
+            delete masterShifts[oldKey];
+            saveMasterShiftsMap(masterShifts);
+        }
+
+        // 4. Geçmiş çalışma kayıtlarını güncelle
+        const history = loadWorkHistory();
+        if (history[oldKey]) {
+            if (newKey === oldKey) {
+                history[oldKey].displayName = newName;
+            } else {
+                history[newKey] = {
+                    displayName: newName,
+                    records: history[oldKey].records || []
+                };
+                delete history[oldKey];
+            }
+            saveWorkHistory(history);
+        }
+
+        // 5. Günlük kayıtlı anlık görüntüleri (snapshot) güncelle
+        const snapshots = loadDailySnapshots();
+        let snapshotsChanged = false;
+        Object.keys(snapshots).forEach(dateKey => {
+            const unitsObj = snapshots[dateKey];
+            Object.keys(unitsObj).forEach(uTitle => {
+                unitsObj[uTitle].forEach(entry => {
+                    if (normalizeTr(entry.name) === oldKey) {
+                        entry.name = newName;
+                        snapshotsChanged = true;
+                    }
+                });
+            });
+        });
+        if (snapshotsChanged) saveDailySnapshots(snapshots);
+
+        // 6. Pasif (absent) listelerini güncelle
+        const absentMap = loadAbsentStudentsMap();
+        let absentChanged = false;
+        Object.keys(absentMap).forEach(dateKey => {
+            const arr = absentMap[dateKey];
+            if (Array.isArray(arr) && arr.includes(oldKey) && newKey !== oldKey) {
+                absentMap[dateKey] = arr.map(k => k === oldKey ? newKey : k);
+                absentChanged = true;
+            }
+        });
+        if (absentChanged) saveAbsentStudentsMap(absentMap);
+
+        // 7. Ana ekrandaki birim kartlarında varsa güncelle
+        document.querySelectorAll('#programGrid .student-list li').forEach(li => {
+            const nameEl = li.querySelector('.student-name');
+            if (nameEl && normalizeTr(nameEl.innerText) === oldKey) {
+                nameEl.innerText = `1. ${newName}`;
+            }
+        });
+
+        renumberStudents();
+        updateHeaderWeeklyDayStats();
+        recordCurrentDateAssignments();
+        populateStudentDropdown();
+        showRotateToastMessage(`"${newName}" olarak güncellendi.`);
+    }
+
     function removeStudentFromMaster(index, event) {
         if (event) event.stopPropagation();
         const removedName = masterStudentList[index];
@@ -4046,7 +4164,7 @@
             const shiftBadgeClass = currentShift === 'Ö.S.' ? 'badge-os' : (currentShift === 'T' ? 'badge-t' : 'badge-sy');
             const shiftSelectHtml = `<select class="badge ${shiftBadgeClass}" style="min-width:46px; padding:2px 6px; font-size:0.75rem;" onclick="event.stopPropagation()" onchange="changeMasterStudentShift(${index}, this, event)"><option value="S.Y." ${currentShift === 'S.Y.' ? 'selected' : ''}>S.Y.</option><option value="Ö.S." ${currentShift === 'Ö.S.' ? 'selected' : ''}>Ö.S.</option><option value="T" ${currentShift === 'T' ? 'selected' : ''}>T</option></select>`;
 
-            item.innerHTML = `<div><span style="color:#9ca3af; margin-right:6px;">⋮⋮</span><strong>${index + 1} -</strong> ${name}</div><div class="master-item-actions"><button type="button" class="${toggleBtnClass}" title="${toggleTitle}" onclick="toggleStudentAbsentToday(${index}, event)">${toggleSymbol}</button>${shiftSelectHtml}<button type="button" class="master-delete-btn" title="Ana Listeden Sil" onclick="removeStudentFromMaster(${index}, event)">🗑️</button></div>`;
+            item.innerHTML = `<div><span style="color:#9ca3af; margin-right:6px;">⋮⋮</span><strong>${index + 1} -</strong> ${name}</div><div class="master-item-actions"><button type="button" class="${toggleBtnClass}" title="${toggleTitle}" onclick="toggleStudentAbsentToday(${index}, event)">${toggleSymbol}</button>${shiftSelectHtml}<button type="button" class="master-edit-btn" title="İsmi Düzenle" onclick="editStudentNameInMaster(${index}, event)">✏️</button><button type="button" class="master-delete-btn" title="Ana Listeden Sil" onclick="removeStudentFromMaster(${index}, event)">🗑️</button></div>`;
 
             item.addEventListener('dragstart', function (e) {
                 if (isAbsent) {
