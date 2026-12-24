@@ -2275,6 +2275,60 @@
     const ABSENT_STUDENTS_KEY = 'sbf_iskur_absent_students_v2';
     const ABSENT_RESTORE_KEY = 'sbf_iskur_absent_restore_v2';
 
+    // İlk resimdeki 24.12.2026 (Perşembe) sabit yerleşim kaydı
+    const DEFAULT_SNAPSHOTS = {
+        "24.12.2026": {
+            "DERS PROGRAM BİRİMİ": [
+                { "name": "Hatice BİRCAN", "shift": "S.Y." },
+                { "name": "Hatice Kübra ŞAHİN", "shift": "Ö.S." },
+                { "name": "Sidal KILINÇ", "shift": "S.Y." }
+            ],
+            "OFİSLER - 1 (125 NOLU ODA)": [
+                { "name": "Mehmet Raşit KARA", "shift": "Ö.S." },
+                { "name": "Sultan GÜN", "shift": "S.Y." },
+                { "name": "Saadet AKŞİT", "shift": "S.Y." },
+                { "name": "İlyas TEMEL", "shift": "Ö.S." }
+            ],
+            "OFİSLER - 2 (126 NOLU ODA)": [
+                { "name": "Azat CÖMERT", "shift": "Ö.S." },
+                { "name": "İnanç BAYKUŞ", "shift": "Ö.S." },
+                { "name": "Elif ERCAN", "shift": "S.Y." },
+                { "name": "Elif İkra KURT", "shift": "Ö.S." }
+            ],
+            "OFİSLER - 3 (127 NOLU ODA)": [
+                { "name": "Zeynep Sena KAYA", "shift": "Ö.S." },
+                { "name": "Sultan ATEŞKAN", "shift": "S.Y." },
+                { "name": "Rümeysa MERAL", "shift": "Ö.S." },
+                { "name": "Havva ÇELİK", "shift": "Ö.S." }
+            ],
+            "BİLGİSAYAR LABORATUVARI": [
+                { "name": "Rojbin KAYA", "shift": "Ö.S." },
+                { "name": "Damla İÇÇELİK", "shift": "Ö.S." },
+                { "name": "Raziye BAŞER", "shift": "S.Y." },
+                { "name": "Mehmet ÇAĞLAR", "shift": "Ö.S." },
+                { "name": "Şerife Ezgi TOPAKCI", "shift": "Ö.S." },
+                { "name": "Ahmet Asaf KAYA", "shift": "Ö.S." },
+                { "name": "Esin GÖZTAŞ", "shift": "Ö.S." },
+                { "name": "Gülser Elif KIVRAK", "shift": "S.Y." }
+            ],
+            "SİSTEM ODASI": [
+                { "name": "Hatice Gizem TÜFEKCİOĞLU", "shift": "S.Y." },
+                { "name": "Meryem YİĞİT", "shift": "S.Y." },
+                { "name": "Saniye ÇETİN", "shift": "Ö.S." },
+                { "name": "Ezgi DEMİR", "shift": "Ö.S." }
+            ],
+            "FOTOKOPİ": [
+                { "name": "Mehmet Ali DOĞAN", "shift": "Ö.S." },
+                { "name": "Hüseyin Mert ZOLRLI", "shift": "S.Y." }
+            ],
+            "BESLENME LABORATUVARI": [],
+            "MEZUNLAR BİRLİĞİ": [
+                { "name": "Kübra ASLAN", "shift": "T" },
+                { "name": "Ceren KALKAN", "shift": "T" }
+            ]
+        }
+    };
+
     // Excel Dosyasından Alınan 45 Öğrencilik Varsayılan Haftalık Program (1: Pazartesi ... 5: Cuma)
     const defaultWeeklyScheduleData = [
         {"name": "Elif ERCAN", "schedule": {"1": "", "2": "S.Y.", "3": "S.Y.", "4": "S.Y.", "5": "Ö.S."}},
@@ -3401,11 +3455,20 @@
     }
 
     function loadDailySnapshots() {
+        let saved = {};
         try {
-            return JSON.parse(localStorage.getItem(DAILY_SNAPSHOT_KEY)) || {};
+            saved = JSON.parse(localStorage.getItem(DAILY_SNAPSHOT_KEY)) || {};
         } catch (e) {
-            return {};
+            saved = {};
         }
+        // İlk resimdeki 24.12.2026 kaydı yoksa varsayılan olarak ekle
+        if (!saved['24.12.2026']) {
+            saved['24.12.2026'] = JSON.parse(JSON.stringify(DEFAULT_SNAPSHOTS['24.12.2026']));
+            try {
+                localStorage.setItem(DAILY_SNAPSHOT_KEY, JSON.stringify(saved));
+            } catch (e) {}
+        }
+        return saved;
     }
 
     function saveDailySnapshots(snapshots) {
@@ -3467,7 +3530,7 @@
         updateShiftSummaryCounts();
     }
 
-    // Seçili günü haftalık programa göre otomatik senkronize et (sabit atamalar her zaman korunur)
+    // Seçili günü haftalık programa göre otomatik senkronize et (kayıtlı günler ASLA kendi kendine değişmez)
     function syncCurrentDateWithWeeklySchedule(forceReset = false) {
         const dayInfo = getSelectedDayInfo();
         const pill = document.getElementById('activeDayPill');
@@ -3558,7 +3621,7 @@
             });
 
             renumberStudents();
-            recordCurrentDateAssignments();
+            updateShiftSummaryCounts();
             populateStudentDropdown();
             closeStudentHistory();
             return;
@@ -4325,13 +4388,18 @@
     initUnitQuotaSelectors();
     initDragAndDrop();
     updateHeaderWeeklyDayStats();
-    syncCurrentDateWithWeeklySchedule(false);
     scheduleMidnightDateRollover();
 
-    // Bulut senkronizasyonu aktifse açılışta çek ve 10 saniyede bir kontrol et
+    // ÖNCE buluttan mevcut kayıtları çek, SONRA ekranı çiz (kendi kendine rastgele değişmesini engeller)
     if (SYNC_ENDPOINT) {
-        pullFromCloudSync(true);
+        pullFromCloudSync(true).then(() => {
+            syncCurrentDateWithWeeklySchedule(false);
+        }).catch(() => {
+            syncCurrentDateWithWeeklySchedule(false);
+        });
         setInterval(() => pullFromCloudSync(false), 10000);
+    } else {
+        syncCurrentDateWithWeeklySchedule(false);
     }
 </script>
 
